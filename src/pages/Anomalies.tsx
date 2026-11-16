@@ -13,7 +13,7 @@ import { monthLabel, useDateRange } from '@/contexts/DateRangeContext';
 import { useTable, type Filter, type TableSpec } from '@/hooks/useTable';
 import { rpc } from '@/lib/rpc';
 import { friendlyError } from '@/lib/errors';
-import { int, money } from '@/lib/format';
+import { change, int, money } from '@/lib/format';
 
 export interface AnomalyRow {
   sales_id: number; time_key: number; month_year: string; prod_desc: string; prod_grp_desc: string; region_desc: string; account_desc: string; vendor_desc: string;
@@ -25,6 +25,37 @@ const RULES = [
   { value: 'NET_GT_GROSS', label: 'Net above gross' }, { value: 'NONPOS_GROSS', label: 'Gross ≤ 0' }, { value: 'ORPHAN_KEY', label: 'Missing dimension' },
   { value: 'NONPOS_NET', label: 'Net ≤ 0' }, { value: 'DUP_LINE', label: 'Possible duplicate' }, { value: 'OUTLIER_NET', label: 'Large outlier' },
 ];
+
+interface Mo { time_key: number; month_year: string; month_name: string; transactions: number; net_sales: number }
+
+/** Month-over-month swings in net sales / transaction count. A month is flagged when its change is more than 2 standard deviations from the typical change. */
+function ActivityShifts() {
+  const { range, months } = useDateRange();
+  const last = months[months.length - 1]?.time_key ?? 36;
+  const q = useQuery({ queryKey: ['rpc', 'bi_monthly', 'all', last], enabled: months.length > 0, queryFn: () => rpc<Mo[]>('bi_monthly', { p_from: 1, p_to: last }) });
+  const rows = useMemo(() => {
+    const d = [...(q.data ?? [])].sort((a, b) => a.time_key - b.time_key);
+    const ch = d.map((m, i) => ({ m, net: i ? change(m.net_sales, d[i - 1].net_sales) : null, tx: i ? change(m.transactions, d[i - 1].transactions) : null }));
+    const stat = (k: 'net' | 'tx') => { const v = ch.map((c) => c[k]).filter((x): x is number => x != null); const mu = v.reduce((a, b) => a + b, 0) / (v.length || 1); const sd = Math.sqrt(v.reduce((a, b) => a + (b - mu) ** 2, 0) / (v.length || 1)) || 1; return { mu, sd }; };
+    const sn = stat('net'), st = stat('tx');
+    return ch.filter((c) => c.m.time_key >= range.from && c.m.time_key <= range.to).map((c) => ({
+      ...c, netFlag: c.net != null && Math.abs(c.net - sn.mu) > 2 * sn.sd, txFlag: c.tx != null && Math.abs(c.tx - st.mu) > 2 * st.sd,
+    })).filter((c) => c.netFlag || c.txFlag);
+  }, [q.data, range]);
+  return (
+    <Section title="Unusual activity shifts" description="Months whose change from the previous month is unusually large (more than 2 standard deviations). These need review, they are not errors." className="mb-4">
+      {q.error ? <ErrorState message={friendlyError(q.error)} onRetry={() => q.refetch()} /> : q.isLoading ? <Skeleton className="h-20 w-full" /> : rows.length === 0
+        ? <p className="text-sm text-muted py-4 text-center">No unusual month-over-month shifts in this period.</p> : (
+        <div className="overflow-x-auto"><table className="w-full"><thead><tr><th className="th">Month</th><th className="th text-right">Net sales</th><th className="th text-right">Net change</th><th className="th text-right">Transactions</th><th className="th text-right">Txn change</th><th className="th">Flag</th></tr></thead>
+          <tbody className="divide-y divide-line">{rows.map((r) => (
+            <tr key={r.m.time_key}><td className="td">{monthLabel(r.m)}</td><td className="td text-right tabular-nums">{money(r.m.net_sales, true)}</td>
+              <td className={`td text-right tabular-nums ${r.netFlag ? 'font-semibold text-warning' : ''}`}>{r.net == null ? '—' : `${r.net > 0 ? '+' : ''}${r.net.toFixed(1)}%`}</td>
+              <td className="td text-right tabular-nums">{int(r.m.transactions)}</td>
+              <td className={`td text-right tabular-nums ${r.txFlag ? 'font-semibold text-warning' : ''}`}>{r.tx == null ? '—' : `${r.tx > 0 ? '+' : ''}${r.tx.toFixed(1)}%`}</td>
+              <td className="td"><CategoryBadge category="needs_review" /></td></tr>))}</tbody></table></div>)}
+    </Section>
+  );
+}
 
 export default function Anomalies() {
   const { range, label } = useDateRange();
@@ -101,6 +132,7 @@ export default function Anomalies() {
         </ChartPanel>
       </div>
 
+      <ActivityShifts />
       <DataTable table={table} columns={cols} rowKey={(r) => r.sales_id + r.rule_code} onRowClick={(r) => nav(`/records/${r.sales_id}`)}
         searchPlaceholder="Search account, product, vendor, rule or sales ID" exportName="anomalies"
         hasActiveFilters={active} onClear={() => setSp({}, { replace: true })}

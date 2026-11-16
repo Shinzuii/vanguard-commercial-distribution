@@ -7,3 +7,4 @@ drop function if exists public.bi_kpis(int, int);
 drop function if exists public.bi_anomaly_summary(int, int);
 drop function if exists public.bi_anomalies(int, int);
 drop function if exists public.bi_sales_detail(int, int);
+drop function if exists public.bi_pivot(text, text, int, int, int, text);

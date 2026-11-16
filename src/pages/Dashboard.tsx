@@ -2,11 +2,11 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { BadgeDollarSign, Banknote, Building2, Database, Info, Percent, Receipt, ShieldAlert, ShieldX, TrendingUp } from 'lucide-react';
+import { Printer, BadgeDollarSign, Banknote, Building2, Database, Info, Percent, Receipt, ShieldAlert, ShieldX, TrendingUp } from 'lucide-react';
 import { useDateRange } from '@/contexts/DateRangeContext';
 import { DateRangePicker } from '@/components/DateRangePicker';
 import { AXIS, C, ChartPanel, tooltipStyle } from '@/components/Panel';
-import { Delta, ErrorState, PageHeader, Section, Select, Skeleton } from '@/components/ui';
+import { Button, Delta, ErrorState, PageHeader, Section, Select, Skeleton } from '@/components/ui';
 import { rpc } from '@/lib/rpc';
 import { supabase } from '@/lib/supabase';
 import { change, int, money, moneyCompact } from '@/lib/format';
@@ -63,7 +63,8 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Executive overview" description={`Sales performance for ${label(range)}${prev ? `, compared with ${label(prev)}` : ' (no earlier period to compare)'}.`} actions={<DateRangePicker />} />
+      <PageHeader title="Executive overview" description={`Sales performance for ${label(range)}${prev ? `, compared with ${label(prev)}` : ' (no earlier period to compare)'}.`} actions={<><DateRangePicker /><Button onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden />Print / Save PDF</Button></>} />
+      <p className="print-only text-sm mb-3">Vanguard Commercial Distribution · report generated {new Date().toLocaleDateString('en-US', { dateStyle: 'long' })} · {label(range)}</p>
       {cur.error ? <ErrorState message={friendlyError(cur.error)} onRetry={() => cur.refetch()} /> : (
         <section aria-label="Key metrics" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {!k ? Array.from({ length: 9 }).map((_, i) => <div key={i} className="card p-4"><Skeleton className="h-4 w-24" /><Skeleton className="h-8 w-32 mt-3" /><Skeleton className="h-3 w-40 mt-3" /></div>) : <>

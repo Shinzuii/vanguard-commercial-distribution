@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DataTable, type Column } from '@/components/DataTable';
 import { DateRangePicker } from '@/components/DateRangePicker';
 import { FilterSelect, useDimOptions } from '@/components/DimFilters';
-import { PageHeader } from '@/components/ui';
+import { Bookmark, Trash2 } from 'lucide-react';
+import { Button, Input, Modal, PageHeader, Select } from '@/components/ui';
+import { useToast } from '@/contexts/ToastContext';
 import { useDateRange } from '@/contexts/DateRangeContext';
 import { useTable, type Filter, type TableSpec } from '@/hooks/useTable';
 import { money } from '@/lib/format';
@@ -13,6 +15,11 @@ export interface SaleRow {
   region_key: number; region_desc: string; account_key: number; account_desc: string; vend_key: number; vendor_desc: string;
   net_sales: number; gross_sales: number; discount: number;
 }
+
+interface Saved { name: string; query: string }
+const KEY = 'vcd-saved-filters';
+const loadSaved = (): Saved[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x?.name === 'string' && typeof x?.query === 'string') : []; } catch { return []; } };
+const storeSaved = (v: Saved[]) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storage unavailable */ } };
 
 const PARAMS = ['account_key', 'vend_key', 'region_key', 'prod_key', 'prod_grp_desc'] as const;
 
@@ -32,6 +39,18 @@ export default function Transactions() {
   }), [range.from, range.to]);
   const table = useTable<SaleRow>(spec, filters);
   const active = PARAMS.some((k) => sp.get(k));
+  const toast = useToast();
+  const [saved, setSaved] = useState<Saved[]>(loadSaved);
+  const [dlg, setDlg] = useState(false);
+  const [nm, setNm] = useState('');
+  const [sel, setSel] = useState('');
+  const current = PARAMS.filter((k) => sp.get(k)).map((k) => `${k}=${encodeURIComponent(sp.get(k)!)}`).join('&');
+  const save = () => {
+    const name = nm.trim().slice(0, 40); if (!name) return;
+    const next = [...saved.filter((x) => x.name !== name), { name, query: current }]; setSaved(next); storeSaved(next); setDlg(false); setNm(''); toast.success(`Saved filter “${name}”.`);
+  };
+  const remove = () => { const next = saved.filter((x) => x.name !== sel); setSaved(next); storeSaved(next); setSel(''); toast.success('Saved filter deleted.'); };
+  const apply = (name: string) => { setSel(name); const f = saved.find((x) => x.name === name); if (f) setSp(new URLSearchParams(f.query), { replace: true }); };
 
   const cols: Column<SaleRow>[] = [
     { key: 'id', header: 'Sales ID', sort: 'sales_id', cell: (r) => r.sales_id, csv: (r) => r.sales_id },
@@ -51,6 +70,11 @@ export default function Transactions() {
       <DataTable table={table} columns={cols} rowKey={(r) => String(r.sales_id)} onRowClick={(r) => nav(`/records/${r.sales_id}`)}
         searchPlaceholder="Search account, product, vendor, region or sales ID" exportName="transactions"
         hasActiveFilters={active} onClear={() => setSp({}, { replace: true })}
+        toolbarExtra={<>
+          <Select aria-label="Saved filters" className="!w-auto h-8 max-w-[160px]" value={sel} onChange={(e) => apply(e.target.value)}>
+            <option value="">Saved filters{saved.length ? '' : ' (none)'}</option>{saved.map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}</Select>
+          {sel && <Button size="sm" variant="ghost" aria-label="Delete saved filter" onClick={remove}><Trash2 className="h-4 w-4" /></Button>}
+          <Button size="sm" disabled={!active} onClick={() => setDlg(true)} title={active ? undefined : 'Choose at least one filter first'}><Bookmark className="h-4 w-4" aria-hidden />Save filters</Button></>}
         emptyTitle="No transactions" emptyHint="There are no sales lines in this period."
         filters={<>
           <FilterSelect label="Group" value={sp.get('prod_grp_desc') ?? ''} onChange={(v) => set('prod_grp_desc', v)} options={o?.groups ?? []} />
@@ -59,6 +83,13 @@ export default function Transactions() {
           <FilterSelect label="Vendor" value={sp.get('vend_key') ?? ''} onChange={(v) => set('vend_key', v)} options={o?.vendors ?? []} />
           {sp.get('prod_key') && <FilterSelect label="Product" value={sp.get('prod_key') ?? ''} onChange={(v) => set('prod_key', v)} options={o?.products ?? []} />}
         </>} />
+      <Modal open={dlg} onClose={() => setDlg(false)} title="Save current filters">
+        <form onSubmit={(e) => { e.preventDefault(); save(); }} className="space-y-4">
+          <Input aria-label="Name for this filter" placeholder="e.g. Pacific Rim furniture" value={nm} maxLength={40} onChange={(e) => setNm(e.target.value)} />
+          <p className="text-xs text-muted">Saved in this browser only.</p>
+          <div className="flex justify-end gap-2"><Button type="button" onClick={() => setDlg(false)}>Cancel</Button><Button type="submit" variant="primary" disabled={!nm.trim()}>Save</Button></div>
+        </form>
+      </Modal>
     </>
   );
 }

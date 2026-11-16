@@ -22,7 +22,7 @@ async function search(term: string): Promise<Hit[]> {
   if (err) throw err;
   return [
     ...(sale.data ?? []).map((r: any) => ({ kind: 'Transaction', id: `s${r.sales_id}`, label: `Sales ID ${r.sales_id}`, sub: `Net ${r.net_sales} · Gross ${r.gross_sales}`, to: `/records/${r.sales_id}` })),
-    ...(acc.data ?? []).map((r: any) => ({ kind: 'Account', id: `a${r.account_key}`, label: r.account_desc, to: `/transactions?account_key=${r.account_key}` })),
+    ...(acc.data ?? []).map((r: any) => ({ kind: 'Account', id: `a${r.account_key}`, label: r.account_desc, to: `/accounts/${r.account_key}` })),
     ...(prod.data ?? []).map((r: any) => ({ kind: 'Product', id: `p${r.prod_key}`, label: r.prod_desc, sub: r.prod_grp_desc, to: `/transactions?prod_key=${r.prod_key}` })),
     ...(vend.data ?? []).map((r: any) => ({ kind: 'Vendor', id: `v${r.vend_key}`, label: r.vendor_desc, to: `/transactions?vend_key=${r.vend_key}` })),
     ...(reg.data ?? []).map((r: any) => ({ kind: 'Region', id: `r${r.region_key}`, label: r.region_desc, to: `/transactions?region_key=${r.region_key}` })),
@@ -44,14 +44,23 @@ export function GlobalSearch() {
     return () => document.removeEventListener('mousedown', h);
   }, []);
   useEffect(() => setIdx(0), [d]);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.isContentEditable) { e.preventDefault(); input.current?.focus(); }
+    };
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
+  }, []);
 
   const go = (h: Hit) => { setOpen(false); setQ(''); nav(h.to); };
   const show = open && d.length >= 2;
   return (
     <div ref={box} className="relative w-full max-w-md">
       <Search className="h-4 w-4 absolute left-2.5 top-2.5 text-muted" aria-hidden />
-      <input className="ctl pl-8" type="search" role="combobox" aria-expanded={show} aria-controls="gs-list" aria-label="Search accounts, products, vendors, regions or a sales ID"
-             placeholder="Search accounts, products, vendors, sales ID…" value={q}
+      <input ref={input} className="ctl pl-8" type="search" role="combobox" aria-expanded={show} aria-controls="gs-list" aria-label="Search accounts, products, vendors, regions or a sales ID"
+             placeholder="Search accounts, products, vendors, sales ID…  ( / )" value={q}
              onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
              onKeyDown={(e) => {
                if (e.key === 'ArrowDown') { e.preventDefault(); setIdx((i) => Math.min(i + 1, data.length - 1)); }

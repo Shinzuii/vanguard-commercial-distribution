@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import clsx from 'clsx';
+import { useNavigate } from 'react-router-dom';
 import { DataTable, type Column } from '@/components/DataTable';
 import { PageHeader } from '@/components/ui';
 import { useTable, type TableSpec } from '@/hooks/useTable';
@@ -21,8 +22,9 @@ function DimTable({ d }: { d: (typeof DIMS)[number] }) {
     defaultSort: { col: d.key, asc: true },
   }), [d]);
   const table = useTable<R>(spec, []);
+  const nav = useNavigate();
   const cols: Column<R>[] = d.cols.map((c) => ({ key: c.k, header: c.h, sort: c.k, cell: (r) => r[c.k], csv: (r) => r[c.k] }));
-  return <DataTable table={table} columns={cols} rowKey={(r) => String(r[d.key])} exportName={d.table} searchPlaceholder={`Search ${d.label.toLowerCase()}`} />;
+  return <DataTable table={table} columns={cols} rowKey={(r) => String(r[d.key])} onRowClick={d.id === 'account' ? (r) => nav(`/accounts/${r.account_key}`) : undefined} exportName={d.table} searchPlaceholder={`Search ${d.label.toLowerCase()}`} />;
 }
 
 export default function Dimensions() {

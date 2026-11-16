@@ -55,9 +55,13 @@ A BI dashboard on top of the existing star schema. It reads real data only; it a
 | Anomaly monitor | Rule-based flags, split into **confirmed data errors** and **needs review**, with priority, search, filters, and a record page explaining why each row was flagged |
 | Transactions | `sales_fact` joined to all dimensions, server-side search/sort/pagination/filters, CSV export |
 | Midterm scenarios | The four scenario queries, live (same results as `sql/02_scenarios.sql`) |
+| Compare periods | Any two month ranges side by side: KPIs and change per group/region/vendor/account/product |
+| Discounts | Discount rate by dimension, plus the largest single-line discounts |
+| Explore | Region × product-group heatmap and a product-group → product drill-down |
+| Account page | Per-account trend, top products, groups and flagged records (open from Dimensions, search or a record) |
 | Dimensions | Browse the five dimension tables |
 
-Light/dark theme (saved, follows system, no flash), collapsible sidebar, global search, date-range filter (whole months, applies to every KPI/chart/table), toasts, skeletons, confirmation on sign-out.
+Also: unusual month-over-month activity shifts (Anomaly monitor), print / save-as-PDF on the dashboard, saved filters on Transactions (browser-only), and `/` to focus search. Light/dark theme (saved, follows system, no flash), collapsible sidebar, global search, date-range filter (whole months, applies to every KPI/chart/table), toasts, skeletons, confirmation on sign-out.
 
 ### Anomaly rules (all derived from existing columns)
 
@@ -78,7 +82,7 @@ Live result: 69 flagged records (4 confirmed errors, 65 needing review). Nothing
 - Auth is only "signed in or not"; there are no roles.
 
 ### Database objects added (approved)
-`sql/04_bi_functions.sql` adds eight read-only `bi_*` SQL functions (`security invoker`, executable by `authenticated` only). They only SELECT from the existing tables. Remove them with `sql/05_bi_functions_rollback.sql`.
+`sql/04_bi_functions.sql` and `sql/06_bi_pivot.sql` add nine read-only `bi_*` SQL functions (`security invoker`, executable by `authenticated` only). They only SELECT from the existing tables. Remove them with `sql/05_bi_functions_rollback.sql`.
 
 ### Permissions (for review)
 - Existing RLS: each star table has one `SELECT` policy for `authenticated`; `anon` has no table grants. Verified: signed-out calls are denied.

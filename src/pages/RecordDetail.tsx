@@ -37,7 +37,7 @@ export default function RecordDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Section title="Record" className="lg:col-span-2">
           <KeyValue items={[
-            { k: 'Account', v: link(`/transactions?account_key=${row.account_key}`, row.account_desc) },
+            { k: 'Account', v: link(`/accounts/${row.account_key}`, row.account_desc) },
             { k: 'Product', v: link(`/transactions?prod_key=${row.prod_key}`, row.prod_desc) },
             { k: 'Product group', v: link(`/transactions?prod_grp_desc=${encodeURIComponent(row.prod_grp_desc)}`, row.prod_grp_desc) },
             { k: 'Vendor', v: link(`/transactions?vend_key=${row.vend_key}`, row.vendor_desc) },

@@ -10,6 +10,10 @@ const Transactions = lazy(() => import('@/pages/Transactions'));
 const RecordDetail = lazy(() => import('@/pages/RecordDetail'));
 const Anomalies = lazy(() => import('@/pages/Anomalies'));
 const Scenarios = lazy(() => import('@/pages/Scenarios'));
+const Compare = lazy(() => import('@/pages/Compare'));
+const Discounts = lazy(() => import('@/pages/Discounts'));
+const Explore = lazy(() => import('@/pages/Explore'));
+const AccountDetail = lazy(() => import('@/pages/AccountDetail'));
 const Dimensions = lazy(() => import('@/pages/Dimensions'));
 
 /** Protected routes: no session (or a password-recovery session) means back to the login page. */
@@ -31,6 +35,10 @@ export default function App() {
           <Route path="transactions" element={<Transactions />} />
           <Route path="records/:id" element={<RecordDetail />} />
           <Route path="scenarios" element={<Scenarios />} />
+          <Route path="compare" element={<Compare />} />
+          <Route path="discounts" element={<Discounts />} />
+          <Route path="explore" element={<Explore />} />
+          <Route path="accounts/:key" element={<AccountDetail />} />
           <Route path="dimensions" element={<Dimensions />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

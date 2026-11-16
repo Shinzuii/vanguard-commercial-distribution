@@ -1,9 +1,15 @@
 import { CalendarRange } from 'lucide-react';
-import { monthLabel, useDateRange } from '@/contexts/DateRangeContext';
+import { monthLabel, useDateRange, type Range } from '@/contexts/DateRangeContext';
 import { Select } from '@/components/ui';
 
 export function DateRangePicker() {
-  const { months, range, setRange } = useDateRange();
+  const { range, setRange } = useDateRange();
+  return <MonthRange value={range} onChange={setRange} />;
+}
+
+/** Month-range selector with presets; used for the global filter and for the Compare page. */
+export function MonthRange({ value: range, onChange: setRange, name = 'Period' }: { value: Range; onChange: (r: Range) => void; name?: string }) {
+  const { months } = useDateRange();
   if (!months.length) return null;
   const first = months[0].time_key, last = months[months.length - 1].time_key;
   const years = [...new Set(months.map((m) => m.month_year.slice(3)))];
@@ -20,19 +26,19 @@ export function DateRangePicker() {
   ];
   const current = presets.find((p) => p.r.from === range.from && p.r.to === range.to)?.id ?? 'custom';
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Date range filter">
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`${name} filter`}>
       <CalendarRange className="h-4 w-4 text-muted" aria-hidden />
-      <Select aria-label="Period preset" className="!w-auto h-9" value={current}
+      <Select aria-label={`${name} preset`} className="!w-auto h-9" value={current}
               onChange={(e) => { const p = presets.find((x) => x.id === e.target.value); if (p) setRange(p.r); }}>
         {current === 'custom' && <option value="custom">Custom</option>}
         {presets.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
       </Select>
-      <Select aria-label="From month" className="!w-auto h-9" value={range.from}
+      <Select aria-label={`${name} from month`} className="!w-auto h-9" value={range.from}
               onChange={(e) => { const f = Number(e.target.value); setRange({ from: f, to: Math.max(f, range.to) }); }}>
         {months.map((m) => <option key={m.time_key} value={m.time_key}>{monthLabel(m)}</option>)}
       </Select>
       <span className="text-muted text-sm">to</span>
-      <Select aria-label="To month" className="!w-auto h-9" value={range.to}
+      <Select aria-label={`${name} to month`} className="!w-auto h-9" value={range.to}
               onChange={(e) => { const t = Number(e.target.value); setRange({ from: Math.min(range.from, t), to: t }); }}>
         {months.filter((m) => m.time_key >= range.from).map((m) => <option key={m.time_key} value={m.time_key}>{monthLabel(m)}</option>)}
       </Select>

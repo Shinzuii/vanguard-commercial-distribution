@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
-import { BookOpenCheck, Boxes, ChevronDown, LayoutDashboard, ListOrdered, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Shapes, ShieldAlert, Sun, X } from 'lucide-react';
+import { BookOpenCheck, Boxes, ChevronDown, GitCompareArrows, Grid3x3, Percent, LayoutDashboard, ListOrdered, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Shapes, ShieldAlert, Sun, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -13,6 +13,9 @@ const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/anomalies', label: 'Anomaly Monitor', icon: ShieldAlert },
   { to: '/transactions', label: 'Transactions', icon: ListOrdered },
+  { to: '/compare', label: 'Compare Periods', icon: GitCompareArrows },
+  { to: '/discounts', label: 'Discounts', icon: Percent },
+  { to: '/explore', label: 'Explore', icon: Grid3x3 },
   { to: '/scenarios', label: 'Midterm Scenarios', icon: BookOpenCheck },
   { to: '/dimensions', label: 'Dimensions', icon: Shapes },
 ];
@@ -54,12 +57,12 @@ export function AppLayout() {
       {!slim && <span className="font-semibold tracking-tight leading-tight text-sm">Vanguard<br /><span className="text-muted font-normal text-xs">Commercial Distribution</span></span>}
     </div>
   );
-  const title = NAV.find((n) => (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to)))?.label ?? (loc.pathname.startsWith('/records') ? 'Record detail' : '');
+  const title = NAV.find((n) => (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to)))?.label ?? (loc.pathname.startsWith('/records') ? 'Record detail' : loc.pathname.startsWith('/accounts') ? 'Account detail' : '');
 
   return (
     <div className="min-h-screen flex bg-bg text-fg">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-2 focus:bg-surface">Skip to content</a>
-      <aside className={clsx('hidden lg:flex shrink-0 flex-col border-r border-line bg-surface sticky top-0 h-screen transition-[width] duration-200', collapsed ? 'w-16' : 'w-60')}>
+      <aside className={clsx('no-print hidden lg:flex shrink-0 flex-col border-r border-line bg-surface sticky top-0 h-screen transition-[width] duration-200', collapsed ? 'w-16' : 'w-60')}>
         {brand(collapsed)}{nav(collapsed)}
         <button onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                 className="m-3 h-9 flex items-center justify-center gap-2 rounded-ctl text-muted hover:text-fg hover:bg-primary-soft text-sm">
@@ -76,7 +79,7 @@ export function AppLayout() {
         </div>
       )}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-14 flex items-center gap-3 px-3 sm:px-5 border-b border-line bg-surface/95 backdrop-blur">
+        <header className="no-print sticky top-0 z-30 h-14 flex items-center gap-3 px-3 sm:px-5 border-b border-line bg-surface/95 backdrop-blur">
           <button className="lg:hidden text-muted" aria-label="Open menu" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
           <span className="hidden md:block font-semibold shrink-0">{title}</span>
           <GlobalSearch />
