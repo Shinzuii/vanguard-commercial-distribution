@@ -2,12 +2,13 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { BadgeDollarSign, Banknote, Building2, Info, Percent, Receipt, ShieldAlert, ShieldX, TrendingUp } from 'lucide-react';
+import { BadgeDollarSign, Banknote, Building2, Database, Info, Percent, Receipt, ShieldAlert, ShieldX, TrendingUp } from 'lucide-react';
 import { useDateRange } from '@/contexts/DateRangeContext';
 import { DateRangePicker } from '@/components/DateRangePicker';
 import { AXIS, C, ChartPanel, tooltipStyle } from '@/components/Panel';
 import { Delta, ErrorState, PageHeader, Section, Select, Skeleton } from '@/components/ui';
 import { rpc } from '@/lib/rpc';
+import { supabase } from '@/lib/supabase';
 import { change, int, money, moneyCompact } from '@/lib/format';
 import { friendlyError } from '@/lib/errors';
 import { monthLabel } from '@/contexts/DateRangeContext';
@@ -17,7 +18,7 @@ interface Monthly { time_key: number; month_year: string; month_name: string; tr
 interface Brk { label: string; transactions: number; net_sales: number; gross_sales: number }
 
 function KpiCard({ label, value, icon, desc, tip, delta, goodWhen, to }: {
-  label: string; value: string; icon: ReactNode; desc: string; tip: string; delta: number | null; goodWhen?: 'up' | 'down'; to?: string;
+  label: string; value: string; icon: ReactNode; desc: string; tip: string; delta?: number | null; goodWhen?: 'up' | 'down'; to?: string;
 }) {
   const body = (
     <>
@@ -27,7 +28,7 @@ function KpiCard({ label, value, icon, desc, tip, delta, goodWhen, to }: {
       </div>
       <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight">{value}</p>
       <p className="text-xs text-muted mt-0.5">{desc}</p>
-      <div className="mt-2"><Delta value={delta} goodWhen={goodWhen} /></div>
+      {delta !== undefined && <div className="mt-2"><Delta value={delta} goodWhen={goodWhen} /></div>}
     </>
   );
   return to
@@ -35,7 +36,23 @@ function KpiCard({ label, value, icon, desc, tip, delta, goodWhen, to }: {
     : <div className="card card-interactive p-4">{body}</div>;
 }
 
+const TABLES = ['sales_fact', 'product_dimension', 'account_dimension', 'time_dimension', 'vendor_dimension', 'region_dimension'] as const;
+
+/** Row counts of the six star-schema tables (head-only requests, no rows transferred). Not affected by the date filter. */
+function useTotalRecords() {
+  return useQuery({
+    queryKey: ['total-records'], staleTime: 60_000,
+    queryFn: async () => {
+      const res = await Promise.all(TABLES.map((t) => supabase.from(t).select('*', { count: 'exact', head: true })));
+      const err = res.find((r) => r.error)?.error; if (err) throw err;
+      const n = res.map((r) => r.count ?? 0);
+      return { total: n.reduce((a, b) => a + b, 0), fact: n[0], dims: n.slice(1).reduce((a, b) => a + b, 0) };
+    },
+  });
+}
+
 export default function Dashboard() {
+  const tot = useTotalRecords();
   const { range, prev, label, ready } = useDateRange();
   const cur = useQuery({ queryKey: ['kpi', range], enabled: ready, queryFn: () => rpc<Kpi[]>('bi_kpis', { p_from: range.from, p_to: range.to }) });
   const old = useQuery({ queryKey: ['kpi', prev], enabled: ready && !!prev, queryFn: () => rpc<Kpi[]>('bi_kpis', { p_from: prev!.from, p_to: prev!.to }) });
@@ -48,8 +65,8 @@ export default function Dashboard() {
     <>
       <PageHeader title="Executive overview" description={`Sales performance for ${label(range)}${prev ? `, compared with ${label(prev)}` : ' (no earlier period to compare)'}.`} actions={<DateRangePicker />} />
       {cur.error ? <ErrorState message={friendlyError(cur.error)} onRetry={() => cur.refetch()} /> : (
-        <section aria-label="Key metrics" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {!k ? Array.from({ length: 8 }).map((_, i) => <div key={i} className="card p-4"><Skeleton className="h-4 w-24" /><Skeleton className="h-8 w-32 mt-3" /><Skeleton className="h-3 w-40 mt-3" /></div>) : <>
+        <section aria-label="Key metrics" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          {!k ? Array.from({ length: 9 }).map((_, i) => <div key={i} className="card p-4"><Skeleton className="h-4 w-24" /><Skeleton className="h-8 w-32 mt-3" /><Skeleton className="h-3 w-40 mt-3" /></div>) : <>
             <KpiCard label="Transactions" value={int(k.transactions)} icon={<Receipt className="h-4 w-4" />} desc="Sales lines in sales_fact" tip="Count of rows in sales_fact for the selected months. One row = one sales line." delta={d((x) => x.transactions)} />
             <KpiCard label="Net sales" value={money(k.net_sales, true)} icon={<BadgeDollarSign className="h-4 w-4" />} desc="Revenue after discounts" tip="Sum of net_sales." delta={d((x) => x.net_sales)} />
             <KpiCard label="Gross sales" value={money(k.gross_sales, true)} icon={<Banknote className="h-4 w-4" />} desc="Revenue before discounts" tip="Sum of gross_sales." delta={d((x) => x.gross_sales)} />
@@ -59,6 +76,9 @@ export default function Dashboard() {
             <KpiCard label="Flagged records" value={int(k.anomalies)} icon={<ShieldAlert className="h-4 w-4" />} desc="Records caught by one or more rules" tip="Distinct transactions flagged by the anomaly rules. Flags mean 'check this', not 'wrong'." delta={d((x) => x.anomalies)} goodWhen="down" to="/anomalies" />
             <KpiCard label="Confirmed data errors" value={int(k.confirmed_errors)} icon={<ShieldX className="h-4 w-4" />} desc="Break a basic data rule" tip="Transactions that violate a hard rule (for example net sales above gross sales)." delta={d((x) => x.confirmed_errors)} goodWhen="down" to="/anomalies?category=confirmed_error" />
           </>}
+          {tot.data
+            ? <KpiCard label="Total records" value={int(tot.data.total)} icon={<Database className="h-4 w-4" />} desc={`${int(tot.data.fact)} sales lines + ${int(tot.data.dims)} dimension rows`} tip="All rows across the six star-schema tables. Not affected by the date filter." />
+            : <div className="card p-4"><Skeleton className="h-4 w-24" /><Skeleton className="h-8 w-32 mt-3" /><Skeleton className="h-3 w-40 mt-3" /></div>}
         </section>
       )}
 
