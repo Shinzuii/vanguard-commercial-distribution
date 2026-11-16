@@ -13,9 +13,8 @@ const DIMS: { id: string; label: string; table: string; key: string; cols: { k: 
   { id: 'time', label: 'Months', table: 'time_dimension', key: 'time_key', cols: [{ k: 'time_key', h: 'Time key' }, { k: 'month_year', h: 'Month-year' }, { k: 'month_name', h: 'Month name' }] },
 ];
 
-export default function Dimensions() {
-  const [id, setId] = useState('account');
-  const d = DIMS.find((x) => x.id === id)!;
+/** One instance per tab (keyed), so sort column and page reset when switching tables. */
+function DimTable({ d }: { d: (typeof DIMS)[number] }) {
   const spec = useMemo<TableSpec>(() => ({
     from: d.table, select: d.cols.map((c) => c.k).join(','),
     searchCols: d.cols.filter((c) => /desc|month_year|month_name/.test(c.k)).map((c) => c.k), idCol: d.key,
@@ -23,6 +22,12 @@ export default function Dimensions() {
   }), [d]);
   const table = useTable<R>(spec, []);
   const cols: Column<R>[] = d.cols.map((c) => ({ key: c.k, header: c.h, sort: c.k, cell: (r) => r[c.k], csv: (r) => r[c.k] }));
+  return <DataTable table={table} columns={cols} rowKey={(r) => String(r[d.key])} exportName={d.table} searchPlaceholder={`Search ${d.label.toLowerCase()}`} />;
+}
+
+export default function Dimensions() {
+  const [id, setId] = useState('account');
+  const d = DIMS.find((x) => x.id === id)!;
   return (
     <>
       <PageHeader title="Dimension tables" description="The five dimension tables of the star schema, read directly from the database." />
@@ -32,7 +37,7 @@ export default function Dimensions() {
                   className={clsx('rounded-ctl border px-3 py-2 text-sm font-medium transition-colors', x.id === id ? 'bg-primary-soft text-primary border-primary/40' : 'bg-surface border-line text-muted hover:text-fg hover:border-primary/40')}>{x.label}</button>
         ))}
       </div>
-      <DataTable key={id} table={table} columns={cols} rowKey={(r) => String(r[d.key])} exportName={d.table} searchPlaceholder={`Search ${d.label.toLowerCase()}`} />
+      <DimTable key={id} d={d} />
     </>
   );
 }
