@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────── Design tokens ─────────
+   Every component reads these semantic tokens, never raw hex values.
+   Channels are space-separated RGB so Tailwind opacity modifiers work (bg-primary/10). */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: 248 250 252;          /* #F8FAFC  app background */
+  --surface: 255 255 255;     /* #FFFFFF  cards */
+  --elevated: 255 255 255;    /* menus, dialogs, tooltips */
+  --fg: 15 23 42;             /* #0F172A  primary text */
+  --muted: 100 116 139;       /* #64748B  secondary text */
+  --line: 226 232 240;        /* #E2E8F0  borders */
+  --primary: 37 99 235;       /* #2563EB */
+  --primary-hover: 29 78 216; /* #1D4ED8 */
+  --primary-soft: 239 246 255;/* #EFF6FF */
+  --on-primary: 255 255 255;
+  --success: 21 128 61;  --success-soft: 240 253 244;
+  --warning: 180 83 9;   --warning-soft: 255 251 235;
+  --danger: 185 28 28;   --danger-soft: 254 242 242;
+  --info: 3 105 161;     --info-soft: 240 249 255;
+  --radius-card: 12px;
+  --radius-ctl: 8px;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-pop: 0 10px 30px -8px rgb(15 23 42 / 0.18), 0 2px 6px rgb(15 23 42 / 0.06);
+  --shadow-glow: 0 0 0 1px rgb(var(--primary) / 0.10), 0 8px 24px -10px rgb(var(--primary) / 0.28);
+  --focus: 37 99 235;
+  --chart-1: 37 99 235; --chart-2: 13 148 136; --chart-3: 217 119 6; --chart-4: 124 58 237; --chart-5: 225 29 72; --chart-6: 100 116 139;
+  --grid: 226 232 240;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: 15 23 42;             /* #0F172A */
+  --surface: 17 24 39;        /* #111827 */
+  --elevated: 30 41 59;       /* #1E293B */
+  --fg: 248 250 252;          /* #F8FAFC */
+  --muted: 148 163 184;       /* #94A3B8 */
+  --line: 51 65 85;           /* #334155 */
+  --primary: 96 165 250;      /* #60A5FA */
+  --primary-hover: 147 197 253;
+  --primary-soft: 23 37 84;   /* restrained dark blue */
+  --on-primary: 15 23 42;
+  --success: 74 222 128; --success-soft: 20 83 45;
+  --warning: 251 191 36; --warning-soft: 69 26 3;
+  --danger: 248 113 113; --danger-soft: 69 10 10;
+  --info: 56 189 248;    --info-soft: 8 47 73;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-pop: 0 14px 34px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+  --shadow-glow: 0 0 0 1px rgb(var(--primary) / 0.18), 0 8px 24px -10px rgb(var(--primary) / 0.35);
+  --focus: 96 165 250;
+  --chart-1: 96 165 250; --chart-2: 45 212 191; --chart-3: 251 191 36; --chart-4: 167 139 250; --chart-5: 251 113 133; --chart-6: 148 163 184;
+  --grid: 51 65 85;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-bg text-fg font-sans antialiased; margin: 0; }
+  * { @apply border-line; }
+  :focus-visible { outline: 2px solid rgb(var(--focus)); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: rgb(var(--primary) / 0.25); }
+  input, select, textarea, button { font: inherit; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+}
+
+@layer components {
+  .card { @apply bg-surface border border-line rounded-card shadow-card; }
+  /* Subtle blue border + low-opacity glow on hover; only for cards that are clickable. */
+  .card-interactive { @apply transition duration-200 ease-out; }
+  .card-interactive:hover { border-color: rgb(var(--primary) / 0.45); box-shadow: var(--shadow-glow); transform: translateY(-1px); }
+  .ctl { @apply w-full h-9 px-3 rounded-ctl border border-line bg-surface text-fg text-sm placeholder:text-muted transition duration-150; }
+  .ctl:hover { border-color: rgb(var(--primary) / 0.45); }
+  .ctl:disabled { @apply opacity-60 cursor-not-allowed; }
+  textarea.ctl { @apply h-auto py-2; }
+  .label { @apply block text-xs font-medium text-muted mb-1; }
+  .th { @apply px-3 py-2.5 text-left text-xs font-semibold text-muted uppercase tracking-wide whitespace-nowrap; }
+  .td { @apply px-3 py-2.5 text-sm whitespace-nowrap; }
+}
+
+.skeleton { background: linear-gradient(90deg, rgb(var(--line) / 0.6), rgb(var(--line) / 1), rgb(var(--line) / 0.6)); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; border-radius: 6px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* Recharts text/grid follow the theme */
+.recharts-text, .recharts-cartesian-axis-tick-value { fill: rgb(var(--muted)); font-size: 12px; }
+.recharts-cartesian-grid line { stroke: rgb(var(--grid)); }
+.recharts-default-tooltip { background: rgb(var(--elevated)) !important; border: 1px solid rgb(var(--line)) !important; border-radius: 8px !important; color: rgb(var(--fg)) !important; box-shadow: var(--shadow-pop); }
+.recharts-tooltip-cursor { fill: rgb(var(--primary) / 0.06); }
