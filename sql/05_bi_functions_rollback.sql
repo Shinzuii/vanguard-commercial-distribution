@@ -1,0 +1,9 @@
+-- Removes only the read-only functions added by 04_bi_functions.sql. Data and tables are untouched.
+drop function if exists public.bi_scenario_summary(int);
+drop function if exists public.bi_scenario_detail(int);
+drop function if exists public.bi_breakdown(text, int, int);
+drop function if exists public.bi_monthly(int, int);
+drop function if exists public.bi_kpis(int, int);
+drop function if exists public.bi_anomaly_summary(int, int);
+drop function if exists public.bi_anomalies(int, int);
+drop function if exists public.bi_sales_detail(int, int);

@@ -1,0 +1,104 @@
+import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { Boxes, Eye, EyeOff } from 'lucide-react';
+import { supabase, isConfigured } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
+import { Button, Field, Input } from '@/components/ui';
+
+type Mode = 'signin' | 'forgot' | 'reset';
+
+function authMessage(e: unknown): string {
+  const m = (e as { message?: string })?.message ?? '';
+  if (/invalid login credentials/i.test(m)) return 'Incorrect email or password.';
+  if (/email not confirmed/i.test(m)) return 'Please confirm your email address first.';
+  if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a minute and try again.';
+  if (/failed to fetch|network/i.test(m)) return 'Network problem. Check your connection and try again.';
+  return 'Could not complete that request. Please try again.';
+}
+
+export default function Login() {
+  const { session, loading, recovering, clearRecovery } = useAuth();
+  const [mode, setMode] = useState<Mode>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [info, setInfo] = useState('');
+  const [fieldErr, setFieldErr] = useState<{ email?: string; password?: string }>({});
+
+  const effective: Mode = recovering ? 'reset' : mode;
+  if (!loading && session && !recovering) return <Navigate to="/" replace />;
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setErr(''); setInfo('');
+    const fe: { email?: string; password?: string } = {};
+    if (effective !== 'reset' && !/^\S+@\S+\.\S+$/.test(email.trim())) fe.email = 'Enter a valid email address.';
+    if (effective === 'signin' && !password) fe.password = 'Enter your password.';
+    if (effective === 'reset' && password.length < 8) fe.password = 'Use at least 8 characters.';
+    setFieldErr(fe);
+    if (fe.email || fe.password) return;
+    setBusy(true);
+    try {
+      if (effective === 'signin') {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (error) throw error;
+      } else if (effective === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + '/login' });
+        if (error) throw error;
+        setInfo('If that address has an account, a reset link is on its way.');
+      } else {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        clearRecovery(); setPassword(''); setMode('signin'); setInfo('Password updated. You are signed in.');
+      }
+    } catch (x) { setErr(authMessage(x)); } finally { setBusy(false); }
+  }
+
+  const title = { signin: 'Sign in', forgot: 'Reset your password', reset: 'Choose a new password' }[effective];
+  const go = (m: Mode) => { setMode(m); setErr(''); setInfo(''); setFieldErr({}); };
+  return (
+    <div className="min-h-screen grid place-items-center bg-bg p-4">
+      <div className="w-full max-w-sm">
+        <div className="flex flex-col items-center gap-2 mb-6 text-center">
+          <div className="h-11 w-11 rounded-xl bg-primary text-on-primary grid place-items-center"><Boxes className="h-6 w-6" aria-hidden /></div>
+          <span className="text-xl font-semibold tracking-tight">Vanguard Commercial Distribution</span>
+          <span className="text-sm text-muted">Sales analytics &amp; data validation</span>
+        </div>
+        <form onSubmit={submit} className="card p-6 space-y-4" noValidate>
+          <h1 className="text-lg font-semibold">{title}</h1>
+          {!isConfigured && <p className="text-sm text-danger" role="alert">Supabase is not configured. Copy .env.example to .env.local and set the URL and publishable key.</p>}
+          {effective !== 'reset' && (
+            <Field label="Email" htmlFor="email" error={fieldErr.email}>
+              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-invalid={!!fieldErr.email} />
+            </Field>
+          )}
+          {effective !== 'forgot' && (
+            <Field label={effective === 'reset' ? 'New password' : 'Password'} htmlFor="pw" error={fieldErr.password}>
+              <div className="relative">
+                <Input id="pw" type={show ? 'text' : 'password'} className="pr-10" value={password} onChange={(e) => setPassword(e.target.value)}
+                       autoComplete={effective === 'signin' ? 'current-password' : 'new-password'} aria-invalid={!!fieldErr.password} />
+                <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}
+                        className="absolute right-2 top-2 text-muted hover:text-fg">{show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button>
+              </div>
+            </Field>
+          )}
+          {err && <p className="text-sm text-danger" role="alert">{err}</p>}
+          {info && <p className="text-sm text-success" role="status">{info}</p>}
+          <Button type="submit" variant="primary" className="w-full" loading={busy} disabled={!isConfigured}>
+            {{ signin: 'Sign in', forgot: 'Send reset link', reset: 'Update password' }[effective]}
+          </Button>
+          {!recovering && (
+            <div className="text-sm">
+              {effective === 'signin'
+                ? <button type="button" className="text-primary hover:underline" onClick={() => go('forgot')}>Forgot password?</button>
+                : <button type="button" className="text-primary hover:underline" onClick={() => go('signin')}>Back to sign in</button>}
+            </div>
+          )}
+        </form>
+        <p className="text-xs text-muted text-center mt-4">Access is limited to accounts created by the project owner in Supabase Auth.</p>
+      </div>
+    </div>
+  );
+}

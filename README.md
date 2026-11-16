@@ -45,10 +45,59 @@ Each scenario has a detail query and a summary query.
 
 The report's sample output doesn't match the database it was run against. For example, scenario 2's screenshot shows 1 transaction (net $2,327.56, gross $2,678.13), but the live data gives 10 rows. The brief asks for screenshots from the student's own environment, so the screenshots need to be retaken from this database, or the sample data needs to be reloaded to match the report.
 
-## Running it
+## Dashboard app (React + Vite + Supabase)
+
+A BI dashboard on top of the existing star schema. It reads real data only; it adds no tables, columns, constraints, indexes or rows.
+
+| Page | What it shows |
+|---|---|
+| Dashboard | 8 KPI cards (transactions, net/gross sales, discounts, average net, active accounts, flagged records, confirmed errors) with previous-period comparison, monthly trend, flags per month, group/region distribution, top-10 by account/product/vendor/region |
+| Anomaly monitor | Rule-based flags, split into **confirmed data errors** and **needs review**, with priority, search, filters, and a record page explaining why each row was flagged |
+| Transactions | `sales_fact` joined to all dimensions, server-side search/sort/pagination/filters, CSV export |
+| Midterm scenarios | The four scenario queries, live (same results as `sql/02_scenarios.sql`) |
+| Dimensions | Browse the five dimension tables |
+
+Light/dark theme (saved, follows system, no flash), collapsible sidebar, global search, date-range filter (whole months, applies to every KPI/chart/table), toasts, skeletons, confirmation on sign-out.
+
+### Anomaly rules (all derived from existing columns)
+
+| Rule | Type | Priority |
+|---|---|---|
+| `net_sales` > `gross_sales` | confirmed error | High |
+| `gross_sales` <= 0 | confirmed error | High |
+| Key with no matching dimension row | confirmed error | High |
+| `net_sales` <= 0 with positive gross (possible return) | needs review | Medium |
+| Identical month/product/region/account/vendor/amounts | needs review | Medium |
+| `net_sales` more than 3 standard deviations above its product-group average (5+ = High) | needs review | Medium/High |
+
+Live result: 69 flagged records (4 confirmed errors, 65 needing review). Nothing is labelled fraud.
+
+### Limitations (schema is fixed)
+- Anomalies are computed live. There is no review status, assignment or notes because that would need a new table.
+- There are no order, customer, shipment or inventory tables, so those metrics are not shown.
+- Auth is only "signed in or not"; there are no roles.
+
+### Database objects added (approved)
+`sql/04_bi_functions.sql` adds eight read-only `bi_*` SQL functions (`security invoker`, executable by `authenticated` only). They only SELECT from the existing tables. Remove them with `sql/05_bi_functions_rollback.sql`.
+
+### Permissions (for review)
+- Existing RLS: each star table has one `SELECT` policy for `authenticated`; `anon` has no table grants. Verified: signed-out calls are denied.
+- Earlier in this project a cleanup migration (`vanguard_09_revoke_anon_defaults`) removed `anon` grants on these tables. Signed-in access is unaffected; the original default ACLs can be restored if the instructor's setup needed anon access.
+- `authenticated` still holds INSERT/UPDATE/DELETE grants, but RLS has no such policies, so writes are denied.
+- Any user in Supabase Auth can read all sales data. Turn off public sign-ups in Authentication settings if only invited users should have access.
+
+### Run
+```
+cp .env.example .env.local   # set VITE_SUPABASE_URL and the publishable key
+npm install
+npm run dev
+```
+Only the publishable key is used in the browser.
+
+## Running the SQL scripts
 
 1. In the Supabase SQL editor, run `sql/01_star_schema.sql` (safe to re-run: `create table if not exists`).
 2. Run `sql/03_verify.sql` and check that the duplicate, null and orphan counts are 0.
 3. Run each query in `sql/02_scenarios.sql` and screenshot the results.
 
-The earlier Vanguard application (a separate operational system) was removed from this repository and from the database. Its code remains in the git history.
+The earlier Vanguard operational app (13 extra tables) was removed at the owner's request; it remains in git history.

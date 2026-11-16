@@ -1,0 +1,117 @@
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import clsx from 'clsx';
+import { BookOpenCheck, Boxes, ChevronDown, LayoutDashboard, ListOrdered, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Shapes, ShieldAlert, Sun, X } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTheme } from '@/contexts/ThemeContext';
+import { useToast } from '@/contexts/ToastContext';
+import { GlobalSearch } from '@/components/GlobalSearch';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { Button, Modal } from '@/components/ui';
+
+const NAV = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/anomalies', label: 'Anomaly Monitor', icon: ShieldAlert },
+  { to: '/transactions', label: 'Transactions', icon: ListOrdered },
+  { to: '/scenarios', label: 'Midterm Scenarios', icon: BookOpenCheck },
+  { to: '/dimensions', label: 'Dimensions', icon: Shapes },
+];
+
+const read = () => { try { return localStorage.getItem('vcd-sidebar') === '1'; } catch { return false; } };
+
+export function AppLayout() {
+  const { email, signOut } = useAuth();
+  const { theme, toggle } = useTheme();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(read);
+  const [menu, setMenu] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const loc = useLocation();
+
+  useEffect(() => { try { localStorage.setItem('vcd-sidebar', collapsed ? '1' : '0'); } catch { /* ignore */ } }, [collapsed]);
+  useEffect(() => {
+    const h = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(false); };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, []);
+
+  const nav = (slim: boolean) => (
+    <nav aria-label="Main" className="flex-1 overflow-y-auto p-3 space-y-0.5">
+      {NAV.map((n) => (
+        <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)} title={slim ? n.label : undefined}
+                 className={({ isActive }) => clsx('flex items-center gap-3 rounded-ctl px-3 py-2 text-sm font-medium transition-colors',
+                   slim && 'justify-center px-0', isActive ? 'bg-primary-soft text-primary' : 'text-muted hover:text-fg hover:bg-primary-soft/60')}>
+          <n.icon className="h-4 w-4 shrink-0" aria-hidden />{slim ? <span className="sr-only">{n.label}</span> : n.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+  const brand = (slim: boolean) => (
+    <div className={clsx('flex items-center gap-2 h-14 border-b border-line', slim ? 'justify-center' : 'px-4')}>
+      <div className="h-7 w-7 rounded-md bg-primary text-on-primary grid place-items-center shrink-0"><Boxes className="h-4 w-4" aria-hidden /></div>
+      {!slim && <span className="font-semibold tracking-tight leading-tight text-sm">Vanguard<br /><span className="text-muted font-normal text-xs">Commercial Distribution</span></span>}
+    </div>
+  );
+  const title = NAV.find((n) => (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to)))?.label ?? (loc.pathname.startsWith('/records') ? 'Record detail' : '');
+
+  return (
+    <div className="min-h-screen flex bg-bg text-fg">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-2 focus:bg-surface">Skip to content</a>
+      <aside className={clsx('hidden lg:flex shrink-0 flex-col border-r border-line bg-surface sticky top-0 h-screen transition-[width] duration-200', collapsed ? 'w-16' : 'w-60')}>
+        {brand(collapsed)}{nav(collapsed)}
+        <button onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                className="m-3 h-9 flex items-center justify-center gap-2 rounded-ctl text-muted hover:text-fg hover:bg-primary-soft text-sm">
+          {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <><PanelLeftClose className="h-4 w-4" />Collapse</>}
+        </button>
+      </aside>
+      {open && (
+        <div className="lg:hidden fixed inset-0 z-40 flex">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} aria-hidden />
+          <aside className="relative w-64 flex flex-col bg-surface border-r border-line">
+            <button aria-label="Close menu" className="absolute right-3 top-4 text-muted" onClick={() => setOpen(false)}><X className="h-5 w-5" /></button>
+            {brand(false)}{nav(false)}
+          </aside>
+        </div>
+      )}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="sticky top-0 z-30 h-14 flex items-center gap-3 px-3 sm:px-5 border-b border-line bg-surface/95 backdrop-blur">
+          <button className="lg:hidden text-muted" aria-label="Open menu" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
+          <span className="hidden md:block font-semibold shrink-0">{title}</span>
+          <GlobalSearch />
+          <div className="ml-auto flex items-center gap-1">
+            <button onClick={toggle} className="h-9 w-9 grid place-items-center rounded-ctl text-muted hover:text-fg hover:bg-primary-soft"
+                    aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <div ref={menuRef} className="relative">
+              <button onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu}
+                      className="h-9 flex items-center gap-2 rounded-ctl px-2 text-sm hover:bg-primary-soft">
+                <span className="h-6 w-6 rounded-full bg-primary text-on-primary grid place-items-center text-xs font-semibold">{(email ?? '?')[0].toUpperCase()}</span>
+                <span className="hidden sm:block max-w-[140px] truncate">{email}</span><ChevronDown className="h-3.5 w-3.5 text-muted" aria-hidden />
+              </button>
+              {menu && (
+                <div role="menu" className="absolute right-0 mt-1 w-56 card bg-elevated shadow-pop p-1 z-40">
+                  <p className="px-3 py-2 text-xs text-muted truncate">Signed in as<br /><span className="text-fg text-sm">{email}</span></p>
+                  <button role="menuitem" onClick={() => { setMenu(false); setConfirm(true); }}
+                          className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-ctl hover:bg-primary-soft"><LogOut className="h-4 w-4" aria-hidden />Sign out</button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+        <main id="main" className="flex-1 p-3 sm:p-6 max-w-[1600px] w-full mx-auto">
+          <ErrorBoundary key={loc.pathname}><Outlet /></ErrorBoundary>
+        </main>
+      </div>
+      <Modal open={confirm} onClose={() => setConfirm(false)} title="Sign out?">
+        <p className="text-sm text-muted">You will need to sign in again to view the dashboard.</p>
+        <div className="flex justify-end gap-2 mt-5">
+          <Button onClick={() => setConfirm(false)}>Cancel</Button>
+          <Button variant="primary" onClick={() => { setConfirm(false); void signOut().then(() => toast.success('You have been signed out.')); }}>Sign out</Button>
+        </div>
+      </Modal>
+    </div>
+  );
+}
