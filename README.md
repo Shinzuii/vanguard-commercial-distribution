@@ -1,79 +1,54 @@
-# Vanguard Commercial Distribution
+# Analytical Querying & Data Warehouse Validation (CS Elective 1 Midterm)
 
-BI, distribution-management and anomaly-detection app. React 18 + TypeScript + Vite + Tailwind on the front end; Supabase (Postgres 17, Auth, RLS, RPCs) as the backend.
+Star schema for sales analytics, loaded into Supabase (Postgres) with 16,000 fact rows, plus the four scenario queries from the midterm brief.
 
-## What is verified, and what is not
+## Star schema
 
-| Item | Status | How |
-|---|---|---|
-| Schema (15 tables incl. the 13 required), RLS on all, 9 migrations | Applied to the Supabase project | `list_migrations` / SQL checks |
-| Seed: 24,500+ persisted rows, no orphans, no duplicates, no ledger drift | Verified by SQL | `admin_health_report()` + test suite |
-| 14 anomaly rules each detect their seeded case; scan is idempotent | Verified (local and remote) | `supabase/tests/rls_permission_matrix.sql` |
-| Role/permission matrix (anon, inactive, viewer, analyst, admin) | 55/55 local; remote 54/55 on first run, the single failure (anon default grants) fixed by migration 09 and re-verified by direct query | same file |
-| `npm run typecheck` and `npm run build` | Pass | — |
-| Light/dark layout at desktop and phone width | Rendered against **mocked** API responses | Playwright screenshots |
-| Browser login, sign-up, forgot/reset password, email delivery | **Not tested** (no Auth users exist; depends on your Auth email settings) | — |
-| Pages against live data as a real signed-in user | **Not tested** end-to-end | — |
-| Unit/component tests for the front end | **Not written** | — |
+**Grain:** one row in `sales_fact` = one sales transaction line.
 
-## Setup
-
-```bash
-npm install
-cp .env.example .env.local     # set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
-npm run dev
-```
-
-Only the **publishable** key belongs in the front end. Never put the service-role key or the database password in any `VITE_*` variable or source file.
-
-### First administrator
-1. Create a user (Dashboard → Authentication → Users, or use "Request access" on the login page).
-2. Edit the email in `supabase/bootstrap_admin.sql` and run it in the SQL editor.
-3. Sign in. Further users are activated and given roles on the **Users** page.
-
-## Database
-
-Apply `supabase/migrations/*.sql` in order (`supabase db push`, or paste into the SQL editor).
-
-| File | Purpose |
-|---|---|
-| 01 schema | tables, enums, indexes, constraints |
-| 02 security | role helpers, audit and guard triggers, RLS policies, column grants |
-| 03 analytics | list views (`security_invoker`), dashboard/report/admin RPCs |
-| 04 anomaly detection | 14 rules, idempotent `run_anomaly_scan()` |
-| 05–07 | profile-name view replacement, audit hardening, detection tuning |
-| 08 reports | customer activity, payment reconciliation, carrier performance |
-| 09 revoke anon defaults | removes Supabase's default anon grants, closes them for future objects |
-
-### Seeding
-`supabase/seed/01…05_*.sql`, run in order as postgres. Deterministic (md5-based) and re-runnable (`ON CONFLICT DO NOTHING`). Result: 40 suppliers, 300 products, 600 customers, ~2,550 orders with items, ledger movements, shipments, transactions, and detected anomalies.
-
-### Tests
-`supabase/tests/rls_permission_matrix.sql` creates throw-away users inside one transaction and **always rolls back** (the result is the exception message: `TESTS PASSED` / `TESTS FAILED` plus one line per check). Run it as postgres in the SQL editor or psql. It covers the permission matrix, review workflow, ledger rules, scan idempotency, 15,000-record target, duplicate detection, ledger-vs-stock, total formulas, RLS coverage and anon privileges.
-
-## Permission matrix
-
-| Capability | viewer | analyst | admin |
+| Table | Role | Key | Attributes |
 |---|---|---|---|
-| Read business data, dashboard, reports, search | yes | yes | yes |
-| Export CSV | no | yes | yes |
-| Investigate anomalies: assign to self, add notes, mark investigating | no | yes | yes |
-| Assign to others, resolve / dismiss / reopen | no | no | yes |
-| Edit products, customers, suppliers, orders, shipments; adjust stock | no | no | yes |
-| Run detection scan, health checks, settings, rules, users, audit log | no | no | yes |
-| Change own role or activation | no | no | no |
+| `sales_fact` | fact | `sales_id` (degenerate) | `time_key`, `prod_key`, `region_key`, `account_key`, `vend_key`, `net_sales`, `gross_sales` |
+| `time_dimension` | dimension | `time_key` | `month_year`, `month_name` |
+| `product_dimension` | dimension, hierarchy | `prod_key` | `prod_grp_key` → `prod_grp_desc` → `prod_desc` |
+| `region_dimension` | dimension | `region_key` | `region_desc` |
+| `account_dimension` | dimension | `account_key` | `account_desc` |
+| `vendor_dimension` | dimension | `vend_key` | `vendor_desc` |
 
-Roles are read from `public.profiles`, never from JWT `user_metadata`. Anon has no access to anything.
+`sql/01_star_schema.sql` gives the DDL with intended primary keys, foreign keys and indexes. **The live tables were created without constraints**, so the keys are enforced by the verification checks below, not by the database.
 
-## Definitions
-- **Booked revenue**: orders in confirmed, processing, shipped or delivered status.
-- **Outstanding**: max(order total − net completed payments, 0).
-- **Pending shipments**: pending, in transit or delayed. **Overdue**: not delivered and past expected date.
-- **Inventory value**: Σ max(stock, 0) × unit cost. Stock is maintained by an append-only ledger.
+## Data (live, verified)
 
-## Known behaviour
-- The seed deliberately plants integrity issues (negative stock, subtotal mismatches, duplicate references) so the rules have something to find. Health checks report these as warnings; structural problems are failures.
-- Several rules can legitimately fire on the same record.
-- The Supabase project also contains six unrelated tables (`sales_fact` and five `*_dimension`). They are not used by this app. Migration 09's blanket `revoke … from anon` also removed anon grants on them.
-- Migration history is not exposed through the API; the migration files in this repo are the source of truth.
-- `list_assignable_users()` is `SECURITY DEFINER` by design (viewers get an empty list); the Supabase linter flags it as a warning.
+| Table | Rows |
+|---|---|
+| `sales_fact` | 16,000 (sales_id 1–16,000) |
+| `product_dimension` | 50 |
+| `account_dimension` | 25 |
+| `time_dimension` | 36 |
+| `vendor_dimension` | 15 |
+| `region_dimension` | 10 |
+
+Verification (`sql/03_verify.sql`): no duplicate `sales_id`, no null keys, no orphaned keys in any of the five dimensions.
+
+**One data-quality issue:** 4 fact rows have `net_sales` greater than `gross_sales`. They are kept as loaded and flagged here; a net amount above gross implies a negative discount or a data-entry error.
+
+## Scenarios (`sql/02_scenarios.sql`)
+
+Each scenario has a detail query and a summary query.
+
+1. **Gross sales above 3,000 by product group.** Joins `sales_fact` to `product_dimension`. Live result: 8,471 rows, net $35,037,172.61, gross $39,568,892.46.
+2. **Crestview Capital in September 2024.** Live result: **10** rows, net $19,435.63, gross $22,105.21.
+3. **North America – Central in September (all years).** Joins time, region and product, with a running-total window. Live result: 142 rows, net $412,323.69, gross $468,320.89.
+4. **Pacific Rim Trade supplying Office Furniture.** Joins vendor and product, with a `rank()` window per vendor. Live result: 217 rows, net $591,775.83, gross $664,752.78.
+
+### Differences from the report's screenshots
+
+The report's sample output doesn't match the database it was run against. For example, scenario 2's screenshot shows 1 transaction (net $2,327.56, gross $2,678.13), but the live data gives 10 rows. The brief asks for screenshots from the student's own environment, so the screenshots need to be retaken from this database, or the sample data needs to be reloaded to match the report.
+
+## Running it
+
+1. In the Supabase SQL editor, run `sql/01_star_schema.sql` (safe to re-run: `create table if not exists`).
+2. Run `sql/03_verify.sql` and check that the duplicate, null and orphan counts are 0.
+3. Run each query in `sql/02_scenarios.sql` and screenshot the results.
+
+The earlier Vanguard application (a separate operational system) was removed from this repository and from the database. Its code remains in the git history.
