@@ -7,6 +7,9 @@ interface AuthState {
   loading: boolean;
   session: Session | null;
   email: string | null;
+  /** display name, stored in the Supabase Auth user's metadata (not in any database table) */
+  name: string | null;
+  updateName: (name: string) => Promise<void>;
   recovering: boolean;
   signOut: () => Promise<void>;
   clearRecovery: () => void;
@@ -34,6 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthState>(() => ({
     loading, session, recovering, email: session?.user.email ?? null,
+    name: ((session?.user.user_metadata?.full_name as string | undefined) ?? '').trim() || null,
+    updateName: async (n: string) => { const { error } = await supabase.auth.updateUser({ data: { full_name: n.trim() } }); if (error) throw error; },
     signOut: async () => { await supabase.auth.signOut(); },
     clearRecovery: () => setRecovering(false),
   }), [loading, session, recovering]);

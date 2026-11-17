@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
-import { BookOpenCheck, Boxes, ChevronDown, GitCompareArrows, Grid3x3, Percent, LayoutDashboard, ListOrdered, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Shapes, ShieldAlert, Sun, X } from 'lucide-react';
+import { BookOpenCheck, Boxes, ChevronDown, GitCompareArrows, Grid3x3, Percent, LayoutDashboard, ListOrdered, LogOut, Menu, UserPen, Moon, PanelLeftClose, PanelLeftOpen, Shapes, ShieldAlert, Sun, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useDateRange } from '@/contexts/DateRangeContext';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { Button, Modal } from '@/components/ui';
+import { Button, Input, Modal } from '@/components/ui';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -24,7 +24,17 @@ const NAV = [
 const read = () => { try { return localStorage.getItem('vcd-sidebar') === '1'; } catch { return false; } };
 
 export function AppLayout() {
-  const { email, signOut } = useAuth();
+  const { email, name, updateName, signOut } = useAuth();
+  const shown = name ?? email ?? '';
+  const [profile, setProfile] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [saving, setSaving] = useState(false);
+  const saveName = async () => {
+    setSaving(true);
+    try { await updateName(draft); setProfile(false); toast.success(draft.trim() ? 'Display name updated.' : 'Display name removed.'); }
+    catch { toast.error('Could not update your name. Please try again.'); }
+    finally { setSaving(false); }
+  };
   const { theme, toggle } = useTheme();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -95,12 +105,14 @@ export function AppLayout() {
             <div ref={menuRef} className="relative">
               <button onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu}
                       className="h-9 flex items-center gap-2 rounded-ctl px-2 text-sm hover:bg-primary-soft">
-                <span className="h-6 w-6 rounded-full bg-primary text-on-primary grid place-items-center text-xs font-semibold">{(email ?? '?')[0].toUpperCase()}</span>
-                <span className="hidden sm:block max-w-[140px] truncate">{email}</span><ChevronDown className="h-3.5 w-3.5 text-muted" aria-hidden />
+                <span className="h-6 w-6 rounded-full bg-primary text-on-primary grid place-items-center text-xs font-semibold">{(shown || '?')[0].toUpperCase()}</span>
+                <span className="hidden sm:block max-w-[140px] truncate">{shown}</span><ChevronDown className="h-3.5 w-3.5 text-muted" aria-hidden />
               </button>
               {menu && (
                 <div role="menu" className="absolute right-0 mt-1 w-56 card bg-elevated shadow-pop p-1 z-40">
-                  <p className="px-3 py-2 text-xs text-muted truncate">Signed in as<br /><span className="text-fg text-sm">{email}</span></p>
+                  <p className="px-3 py-2 text-xs text-muted truncate">Signed in as<br />{name && <span className="text-fg text-sm font-medium block truncate">{name}</span>}<span className={name ? 'text-xs' : 'text-fg text-sm'}>{email}</span></p>
+                  <button role="menuitem" onClick={() => { setMenu(false); setDraft(name ?? ''); setProfile(true); }}
+                          className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-ctl hover:bg-primary-soft"><UserPen className="h-4 w-4" aria-hidden />{name ? 'Edit display name' : 'Add display name'}</button>
                   <button role="menuitem" onClick={() => { setMenu(false); setConfirm(true); }}
                           className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-ctl hover:bg-primary-soft"><LogOut className="h-4 w-4" aria-hidden />Sign out</button>
                 </div>
@@ -112,6 +124,14 @@ export function AppLayout() {
           <ErrorBoundary key={loc.pathname}><Outlet /></ErrorBoundary>
         </main>
       </div>
+      <Modal open={profile} onClose={() => setProfile(false)} title="Display name">
+        <form onSubmit={(e) => { e.preventDefault(); void saveName(); }} className="space-y-4">
+          <div><label htmlFor="dn" className="text-sm font-medium">Name shown in the header</label>
+            <Input id="dn" className="mt-1" value={draft} maxLength={60} autoFocus placeholder="e.g. Emmanuel Olmedillo" onChange={(e) => setDraft(e.target.value)} />
+            <p className="text-xs text-muted mt-1.5">Saved to your sign-in account. Your email stays the same. Leave empty to show your email instead.</p></div>
+          <div className="flex justify-end gap-2"><Button type="button" onClick={() => setProfile(false)}>Cancel</Button><Button type="submit" variant="primary" loading={saving}>Save</Button></div>
+        </form>
+      </Modal>
       <Modal open={confirm} onClose={() => setConfirm(false)} title="Sign out?">
         <p className="text-sm text-muted">You will need to sign in again to view the dashboard.</p>
         <div className="flex justify-end gap-2 mt-5">
