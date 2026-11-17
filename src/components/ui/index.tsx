@@ -11,7 +11,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
       disabled={disabled || loading}
       className={clsx(
         'inline-flex items-center justify-center gap-2 rounded-ctl font-medium text-sm transition duration-150 disabled:opacity-60 disabled:cursor-not-allowed select-none',
-        size === 'sm' ? 'h-8 px-2.5' : 'h-9 px-3.5',
+        size === 'sm' ? 'h-9 sm:h-8 px-2.5' : 'h-10 sm:h-9 px-3.5',
         variant === 'primary' && 'bg-primary text-on-primary hover:bg-primary-hover',
         variant === 'secondary' && 'bg-surface border border-line text-fg hover:border-primary/50 hover:bg-primary-soft',
         variant === 'ghost' && 'text-muted hover:text-fg hover:bg-primary-soft',

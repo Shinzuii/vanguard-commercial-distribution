@@ -31,11 +31,13 @@ interface Props<T> {
   emptyTitle?: string;
   emptyHint?: string;
   toolbarExtra?: ReactNode;
+  /** active-filter chips shown under the toolbar */
+  chips?: { label: string; onRemove: () => void }[];
 }
 
 const PAGE_SIZES = [10, 25, 50, 100];
 
-export function DataTable<T>({ table, columns, rowKey, onRowClick, searchPlaceholder = 'Search…', filters, hasActiveFilters, onClear, exportName, emptyTitle, emptyHint, toolbarExtra }: Props<T>) {
+export function DataTable<T>({ table, columns, rowKey, onRowClick, searchPlaceholder = 'Search…', filters, hasActiveFilters, onClear, exportName, emptyTitle, emptyHint, toolbarExtra, chips }: Props<T>) {
   const toast = useToast();
   const [exporting, setExporting] = useState(false);
   const { rows, count, page, pageSize, sort } = table;
@@ -74,14 +76,37 @@ export function DataTable<T>({ table, columns, rowKey, onRowClick, searchPlaceho
         </div>
       </div>
 
-      <div className={clsx('overflow-x-auto transition-opacity', table.isFetching && !table.isLoading && 'opacity-70')}>
+      {chips && chips.length > 0 && (
+        <ul className="px-3 py-2 flex flex-wrap gap-2 border-b border-line" aria-label="Active filters">
+          {chips.map((c) => (
+            <li key={c.label}><button onClick={c.onRemove} aria-label={`Remove filter ${c.label}`}
+                className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary-soft text-primary text-xs font-medium pl-2.5 pr-1.5 py-1 hover:border-primary">{c.label}<X className="h-3 w-3" aria-hidden /></button></li>
+          ))}
+        </ul>
+      )}
+
+      {/* Phones: one card per row */}
+      <ul className={clsx('sm:hidden divide-y divide-line transition-opacity', table.isFetching && !table.isLoading && 'opacity-70')}>
+        {table.isLoading && Array.from({ length: 4 }).map((_, i) => <li key={i} className="p-3"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-full mt-2" /></li>)}
+        {!table.isLoading && rows.map((r) => (
+          <li key={rowKey(r)} className={clsx('p-3 text-sm', onRowClick && 'cursor-pointer active:bg-primary-soft')} onClick={() => onRowClick?.(r)}
+              tabIndex={onRowClick ? 0 : undefined} onKeyDown={(e) => { if (onRowClick && e.key === 'Enter') onRowClick(r); }}>
+            <div className="font-medium">{columns[0].cell(r)}</div>
+            <dl className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1">
+              {columns.slice(1).map((c) => (<div key={c.key} className="min-w-0"><dt className="text-[11px] uppercase tracking-wide text-muted">{c.header}</dt><dd className="break-words">{c.cell(r)}</dd></div>))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+
+      <div className={clsx('hidden sm:block overflow-auto max-h-[70vh] transition-opacity', table.isFetching && !table.isLoading && 'opacity-70')}>
         <table className="w-full min-w-[640px]">
-          <thead className="bg-alt border-b border-line">
+          <thead className="bg-alt border-b border-line sticky top-0 z-10">
             <tr>
-              {columns.map((c) => {
+              {columns.map((c, ci) => {
                 const sorted = c.sort && sort.col === c.sort;
                 return (
-                  <th key={c.key} scope="col" className={clsx('th', c.align === 'right' && 'text-right')}
+                  <th key={c.key} scope="col" className={clsx('th', c.align === 'right' && 'text-right', ci === 0 && 'sticky left-0 z-10 bg-alt')}
                       aria-sort={sorted ? (sort.asc ? 'ascending' : 'descending') : undefined}>
                     {c.sort ? (
                       <button className={clsx('inline-flex items-center gap-1 uppercase tracking-wide hover:text-fg', c.align === 'right' && 'flex-row-reverse')} onClick={() => table.toggleSort(c.sort!)}>
@@ -100,11 +125,11 @@ export function DataTable<T>({ table, columns, rowKey, onRowClick, searchPlaceho
             ))}
             {!table.isLoading && rows.map((r) => (
               <tr key={rowKey(r)}
-                  className={clsx('hover:bg-primary-soft/60 transition-colors', onRowClick && 'cursor-pointer')}
+                  className={clsx('hover:bg-primary-soft/60 focus-visible:bg-primary-soft transition-colors', onRowClick && 'cursor-pointer')}
                   onClick={() => onRowClick?.(r)}
                   onKeyDown={(e) => { if (onRowClick && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onRowClick(r); } }}
                   tabIndex={onRowClick ? 0 : undefined}>
-                {columns.map((c) => <td key={c.key} className={clsx('td', c.align === 'right' && 'text-right tabular-nums', c.className)}>{c.cell(r)}</td>)}
+                {columns.map((c, ci) => <td key={c.key} className={clsx('td', c.align === 'right' && 'text-right tabular-nums', ci === 0 && 'sticky left-0 bg-surface', c.className)}>{c.cell(r)}</td>)}
               </tr>
             ))}
           </tbody>

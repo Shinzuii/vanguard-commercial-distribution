@@ -5,6 +5,7 @@ import { BookOpenCheck, Boxes, ChevronDown, GitCompareArrows, Grid3x3, Percent, 
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useToast } from '@/contexts/ToastContext';
+import { useDateRange } from '@/contexts/DateRangeContext';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Button, Modal } from '@/components/ui';
@@ -32,6 +33,8 @@ export function AppLayout() {
   const [confirm, setConfirm] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const loc = useLocation();
+  const { range, label, ready } = useDateRange();
+  const usesPeriod = ['/', '/anomalies', '/transactions', '/discounts', '/explore'].includes(loc.pathname) || loc.pathname.startsWith('/accounts');
 
   useEffect(() => { try { localStorage.setItem('vcd-sidebar', collapsed ? '1' : '0'); } catch { /* ignore */ } }, [collapsed]);
   useEffect(() => {
@@ -83,6 +86,7 @@ export function AppLayout() {
           <button className="lg:hidden text-muted" aria-label="Open menu" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
           <span className="hidden md:block font-semibold shrink-0">{title}</span>
           <GlobalSearch />
+          {ready && usesPeriod && <span className="hidden xl:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary-soft text-primary text-xs font-medium px-2.5 py-1" title="Active date filter">{label(range)}</span>}
           <div className="ml-auto flex items-center gap-1">
             <button onClick={toggle} className="h-9 w-9 grid place-items-center rounded-ctl text-muted hover:text-fg hover:bg-primary-soft"
                     aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>

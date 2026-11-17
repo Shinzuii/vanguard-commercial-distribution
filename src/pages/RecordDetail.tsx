@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { CategoryBadge, Priority } from '@/components/Severity';
 import { EmptyState, ErrorState, KeyValue, PageHeader, Section, Skeleton } from '@/components/ui';
 import { friendlyError } from '@/lib/errors';
-import { money } from '@/lib/format';
+import { money, moneyOrDash } from '@/lib/format';
 import type { SaleRow } from '@/pages/Transactions';
 import type { AnomalyRow } from '@/pages/Anomalies';
 
@@ -44,7 +44,7 @@ export default function RecordDetail() {
             { k: 'Region', v: link(`/transactions?region_key=${row.region_key}`, row.region_desc) },
             { k: 'Month', v: row.month_year },
             { k: 'Net sales', v: money(row.net_sales) }, { k: 'Gross sales', v: money(row.gross_sales) },
-            { k: 'Discount (gross − net)', v: money(row.discount) },
+            { k: 'Discount (gross − net)', v: moneyOrDash(row.discount) },
             { k: 'Keys (time / product / region / account / vendor)', v: `${row.time_key} / ${row.prod_key} / ${row.region_key} / ${row.account_key} / ${row.vend_key}` },
           ]} />
         </Section>

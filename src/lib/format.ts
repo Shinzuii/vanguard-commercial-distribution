@@ -25,3 +25,6 @@ export function change(cur: number, prev: number): number | null {
   if (!prev) return null;
   return ((cur - prev) / Math.abs(prev)) * 100;
 }
+
+/** Money, or an em dash when the amount is zero (e.g. no discount). */
+export const moneyOrDash = (n: number, whole = false) => (n === 0 ? '—' : money(n, whole));

@@ -63,6 +63,9 @@ A BI dashboard on top of the existing star schema. It reads real data only; it a
 
 Also: unusual month-over-month activity shifts (Anomaly monitor), print / save-as-PDF on the dashboard, saved filters on Transactions (browser-only), and `/` to focus search. Light/dark theme (saved, follows system, no flash), collapsible sidebar, global search, date-range filter (whole months, applies to every KPI/chart/table), toasts, skeletons, confirmation on sign-out.
 
+### Devices
+Responsive from phone to desktop: tables become cards on phones, controls have touch-size targets, safe-area padding for notched phones, and a web manifest so it can be added to a phone's home screen. To open it from other devices, deploy the built site (`npm run build`, then host the `dist/` folder on any static host such as Vercel or Netlify with the two `VITE_` variables set) or open the dev server's network URL on the same Wi-Fi.
+
 ### Anomaly rules (all derived from existing columns)
 
 | Rule | Type | Priority |

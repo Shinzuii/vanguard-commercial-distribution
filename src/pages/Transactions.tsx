@@ -21,7 +21,7 @@ const KEY = 'vcd-saved-filters';
 const loadSaved = (): Saved[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x?.name === 'string' && typeof x?.query === 'string') : []; } catch { return []; } };
 const storeSaved = (v: Saved[]) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storage unavailable */ } };
 
-const PARAMS = ['account_key', 'vend_key', 'region_key', 'prod_key', 'prod_grp_desc'] as const;
+const PARAMS = ['account_key', 'vend_key', 'region_key', 'prod_key', 'prod_grp_desc', 'region_desc', 'vendor_desc', 'account_desc', 'prod_desc'] as const;
 
 export default function Transactions() {
   const { range } = useDateRange();
@@ -44,6 +44,12 @@ export default function Transactions() {
   const [dlg, setDlg] = useState(false);
   const [nm, setNm] = useState('');
   const [sel, setSel] = useState('');
+  const nameOf = (k: string, v: string) => {
+    const find = (arr?: { value: string; label: string }[]) => arr?.find((x) => x.value === v)?.label ?? v;
+    return { account_key: find(o?.accounts), vend_key: find(o?.vendors), region_key: find(o?.regions), prod_key: find(o?.products) }[k as 'account_key'] ?? v;
+  };
+  const LABEL: Record<string, string> = { account_key: 'Account', account_desc: 'Account', vend_key: 'Vendor', vendor_desc: 'Vendor', region_key: 'Region', region_desc: 'Region', prod_key: 'Product', prod_desc: 'Product', prod_grp_desc: 'Group' };
+  const chips = PARAMS.filter((k) => sp.get(k)).map((k) => ({ label: `${LABEL[k]}: ${nameOf(k, sp.get(k)!)}`, onRemove: () => set(k, '') }));
   const current = PARAMS.filter((k) => sp.get(k)).map((k) => `${k}=${encodeURIComponent(sp.get(k)!)}`).join('&');
   const save = () => {
     const name = nm.trim().slice(0, 40); if (!name) return;
@@ -69,13 +75,13 @@ export default function Transactions() {
       <PageHeader title="Transactions" description="Every sales line in sales_fact, joined to its dimensions. Click a row for the full record." actions={<DateRangePicker />} />
       <DataTable table={table} columns={cols} rowKey={(r) => String(r.sales_id)} onRowClick={(r) => nav(`/records/${r.sales_id}`)}
         searchPlaceholder="Search account, product, vendor, region or sales ID" exportName="transactions"
-        hasActiveFilters={active} onClear={() => setSp({}, { replace: true })}
+        chips={chips} hasActiveFilters={active} onClear={() => setSp({}, { replace: true })}
         toolbarExtra={<>
           <Select aria-label="Saved filters" className="!w-auto h-8 max-w-[160px]" value={sel} onChange={(e) => apply(e.target.value)}>
             <option value="">Saved filters{saved.length ? '' : ' (none)'}</option>{saved.map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}</Select>
           {sel && <Button size="sm" variant="ghost" aria-label="Delete saved filter" onClick={remove}><Trash2 className="h-4 w-4" /></Button>}
           <Button size="sm" disabled={!active} onClick={() => setDlg(true)} title={active ? undefined : 'Choose at least one filter first'}><Bookmark className="h-4 w-4" aria-hidden />Save filters</Button></>}
-        emptyTitle="No transactions" emptyHint="There are no sales lines in this period."
+        emptyTitle="No transactions match" emptyHint="Nothing matches these filters in the selected months. Clear a filter chip or widen the date range."
         filters={<>
           <FilterSelect label="Group" value={sp.get('prod_grp_desc') ?? ''} onChange={(v) => set('prod_grp_desc', v)} options={o?.groups ?? []} />
           <FilterSelect label="Region" value={sp.get('region_key') ?? ''} onChange={(v) => set('region_key', v)} options={o?.regions ?? []} />

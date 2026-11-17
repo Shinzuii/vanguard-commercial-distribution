@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { DateRangePicker } from '@/components/DateRangePicker';
 import { AXIS, C, tooltipStyle } from '@/components/Panel';
@@ -15,6 +15,7 @@ export default function Explore() {
   const { range, label } = useDateRange();
   const [measure, setMeasure] = useState<'net_sales' | 'transactions'>('net_sales');
   const [group, setGroup] = useState<string | null>(null);
+  const nav = useNavigate();
   const heat = useQuery({ queryKey: ['rpc', 'bi_pivot', 'region', 'group', range], queryFn: () => rpc<Cell[]>('bi_pivot', { p_row: 'region', p_col: 'group', p_from: range.from, p_to: range.to }) });
   const prods = useQuery({
     queryKey: ['rpc', 'bi_pivot', 'product', group, range], enabled: !!group,
@@ -44,10 +45,10 @@ export default function Explore() {
             <tbody>{grid.regions.map((r) => (
               <tr key={r}><th scope="row" className="td text-left font-medium">{r}</th>{grid.groups.map((g) => {
                 const v = grid.val.get(r + '|' + g) ?? 0;
-                return <td key={g} title={`${r} · ${g}: ${measure === 'net_sales' ? money(v, true) : int(v)}`} className="td text-center tabular-nums rounded-ctl"
+                return <td key={g} title={`${r} · ${g}: ${measure === 'net_sales' ? money(v, true) : int(v)}`} className="td text-center tabular-nums rounded-ctl cursor-pointer hover:ring-2 hover:ring-primary/50" onClick={() => nav(`/transactions?region_desc=${encodeURIComponent(r)}&prod_grp_desc=${encodeURIComponent(g)}`)}
                            style={{ background: `rgb(var(--primary) / ${(0.06 + 0.5 * (v / grid.max)).toFixed(2)})` }}>{fmt(v)}</td>;
               })}</tr>))}</tbody></table></div>)}
-        <p className="text-xs text-muted mt-2">Darker blue means a higher value. Hover a cell for the exact figure.</p>
+        <p className="text-xs text-muted mt-2">Darker blue means a higher value. Hover a cell for the exact figure, click it to see those transactions.</p>
       </Section>
 
       <Section title={group ? `Products in ${group}` : 'Product group drill-down'} className="mt-4"

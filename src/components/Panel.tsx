@@ -21,7 +21,7 @@ export function ChartPanel<T>({ title, description, fn, args, children, height =
   const empty = Array.isArray(q.data) && q.data.length === 0;
   return (
     <Section title={title} description={description} actions={actions}>
-      <div style={{ height }} className="w-full">
+      <div style={{ height }} className="w-full overflow-x-clip">
         {q.isLoading ? <Skeleton className="h-full w-full" />
           : q.error ? <ErrorState message={friendlyError(q.error)} onRetry={() => q.refetch()} />
           : !q.data || empty ? <EmptyState title="No data for this period" hint="Try a wider date range." />

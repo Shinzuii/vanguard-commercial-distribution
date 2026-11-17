@@ -135,8 +135,8 @@ export default function Anomalies() {
       <ActivityShifts />
       <DataTable table={table} columns={cols} rowKey={(r) => r.sales_id + r.rule_code} onRowClick={(r) => nav(`/records/${r.sales_id}`)}
         searchPlaceholder="Search account, product, vendor, rule or sales ID" exportName="anomalies"
-        hasActiveFilters={active} onClear={() => setSp({}, { replace: true })}
-        emptyTitle="No anomalies found" emptyHint="No rule flagged a record in this period."
+        chips={[['category', sp.get('category') === 'confirmed_error' ? 'Confirmed data error' : 'Needs review'], ['severity', sp.get('severity')], ['rule', RULES.find((r) => r.value === sp.get('rule'))?.label]].filter((c) => sp.get(c[0] as string)).map((c) => ({ label: `${c[0] === 'severity' ? 'Priority' : c[0] === 'category' ? 'Type' : 'Rule'}: ${c[1]}`, onRemove: () => set(c[0] as string, '') }))} hasActiveFilters={active} onClear={() => setSp({}, { replace: true })}
+        emptyTitle="No anomalies match" emptyHint="No flagged record matches these filters in the selected months. Remove a filter chip or widen the date range."
         filters={<>
           <FilterSelect label="Type" value={sp.get('category') ?? ''} onChange={(v) => set('category', v)} options={[{ value: 'confirmed_error', label: 'Confirmed data error' }, { value: 'needs_review', label: 'Needs review' }]} />
           <FilterSelect label="Priority" value={sp.get('severity') ?? ''} onChange={(v) => set('severity', v)} options={[{ value: 'High', label: 'High' }, { value: 'Medium', label: 'Medium' }, { value: 'Low', label: 'Low' }]} />

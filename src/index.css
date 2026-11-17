@@ -60,6 +60,7 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
   body { @apply bg-bg text-fg font-sans antialiased; margin: 0; }
   * { @apply border-line; }
   :focus-visible { outline: 2px solid rgb(var(--focus)); outline-offset: 2px; border-radius: 4px; }
@@ -73,7 +74,7 @@
   /* Subtle blue border + low-opacity glow on hover; only for cards that are clickable. */
   .card-interactive { @apply transition duration-200 ease-out; }
   .card-interactive:hover { border-color: rgb(var(--primary) / 0.45); box-shadow: var(--shadow-glow); transform: translateY(-1px); }
-  .ctl { @apply w-full h-9 px-3 rounded-ctl border border-line bg-surface text-fg text-sm placeholder:text-muted transition duration-150; }
+  .ctl { @apply w-full h-10 sm:h-9 px-3 rounded-ctl border border-line bg-surface text-fg text-sm placeholder:text-muted transition duration-150; }
   .ctl:hover { border-color: rgb(var(--primary) / 0.45); }
   .ctl:disabled { @apply opacity-60 cursor-not-allowed; }
   textarea.ctl { @apply h-auto py-2; }

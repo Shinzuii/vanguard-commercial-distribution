@@ -10,7 +10,7 @@ import { useDateRange } from '@/contexts/DateRangeContext';
 import { useTable, type TableSpec } from '@/hooks/useTable';
 import { rpc } from '@/lib/rpc';
 import { friendlyError } from '@/lib/errors';
-import { money } from '@/lib/format';
+import { money, moneyOrDash } from '@/lib/format';
 import { discountRate, type Brk } from '@/lib/analysis';
 import type { SaleRow } from '@/pages/Transactions';
 
@@ -35,7 +35,7 @@ export default function Discounts() {
     { key: 'p', header: 'Product', sort: 'prod_desc', cell: (r) => r.prod_desc, csv: (r) => r.prod_desc },
     { key: 'gs', header: 'Gross', sort: 'gross_sales', align: 'right', cell: (r) => money(r.gross_sales), csv: (r) => r.gross_sales },
     { key: 'n', header: 'Net', sort: 'net_sales', align: 'right', cell: (r) => money(r.net_sales), csv: (r) => r.net_sales },
-    { key: 'd', header: 'Discount', sort: 'discount', align: 'right', cell: (r) => money(r.discount), csv: (r) => r.discount },
+    { key: 'd', header: 'Discount', sort: 'discount', align: 'right', cell: (r) => moneyOrDash(r.discount), csv: (r) => r.discount },
     { key: 'pc', header: 'Discount %', align: 'right', cell: (r) => `${discountRate(r.net_sales, r.gross_sales).toFixed(1)}%`, csv: (r) => discountRate(r.net_sales, r.gross_sales).toFixed(2) },
   ];
 
