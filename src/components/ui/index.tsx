@@ -127,11 +127,14 @@ export function Delta({ value, goodWhen = 'up', suffix = '% vs prev. period' }: 
 
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Keep the latest onClose without re-running the focus effect on every render (that stole focus while typing).
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') closeRef.current();
       if (e.key === 'Tab' && ref.current) {
         const f = ref.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
         if (!f.length) return;
@@ -141,9 +144,9 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       }
     };
     document.addEventListener('keydown', onKey);
-    setTimeout(() => ref.current?.querySelector<HTMLElement>('input, select, textarea, button')?.focus(), 0);
-    return () => { document.removeEventListener('keydown', onKey); prev?.focus(); };
-  }, [open, onClose]);
+    const t = setTimeout(() => (ref.current?.querySelector<HTMLElement>('input, select, textarea, .modal-body button') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus(), 0);
+    return () => { clearTimeout(t); document.removeEventListener('keydown', onKey); prev?.focus(); };
+  }, [open]);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="presentation">
@@ -154,7 +157,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
           <h2 className="text-base font-semibold">{title}</h2>
           <button aria-label="Close dialog" onClick={onClose} className="text-muted hover:text-fg"><X className="h-5 w-5" /></button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-5 modal-body">{children}</div>
       </div>
     </div>
   );

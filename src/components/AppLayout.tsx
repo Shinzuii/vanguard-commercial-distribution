@@ -127,7 +127,7 @@ export function AppLayout() {
       <Modal open={profile} onClose={() => setProfile(false)} title="Display name">
         <form onSubmit={(e) => { e.preventDefault(); void saveName(); }} className="space-y-4">
           <div><label htmlFor="dn" className="text-sm font-medium">Name shown in the header</label>
-            <Input id="dn" className="mt-1" value={draft} maxLength={60} autoFocus placeholder="e.g. Emmanuel Olmedillo" onChange={(e) => setDraft(e.target.value)} />
+            <Input id="dn" className="mt-1" value={draft} maxLength={60} placeholder="e.g. Emmanuel Olmedillo" onChange={(e) => setDraft(e.target.value)} />
             <p className="text-xs text-muted mt-1.5">Saved to your sign-in account. Your email stays the same. Leave empty to show your email instead.</p></div>
           <div className="flex justify-end gap-2"><Button type="button" onClick={() => setProfile(false)}>Cancel</Button><Button type="submit" variant="primary" loading={saving}>Save</Button></div>
         </form>
