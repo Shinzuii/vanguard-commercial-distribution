@@ -58,7 +58,7 @@ export function AppLayout() {
       {NAV.map((n) => (
         <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)} title={slim ? n.label : undefined}
                  className={({ isActive }) => clsx('flex items-center gap-3 rounded-ctl px-3 py-2 text-sm font-medium transition-colors',
-                   slim && 'justify-center px-0', isActive ? 'bg-primary-soft text-primary' : 'text-muted hover:text-fg hover:bg-primary-soft/60')}>
+                   slim && 'justify-center px-0', isActive ? 'bg-primary-soft text-primary shadow-glow' : 'text-muted hover:text-fg hover:bg-primary-soft/60')}>
           <n.icon className="h-4 w-4 shrink-0" aria-hidden />{slim ? <span className="sr-only">{n.label}</span> : n.label}
         </NavLink>
       ))}

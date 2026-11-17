@@ -5,57 +5,61 @@
 /* ───────── Design tokens ─────────
    Every component reads these semantic tokens, never raw hex values.
    Channels are space-separated RGB so Tailwind opacity modifiers work (bg-primary/10). */
+/* Palette: violet accent, soft lavender-white page (light) and near-black (dark). */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: 255 255 255;          /* #FFFFFF  app background */
-  --alt: 248 250 252;         /* #F8FAFC  secondary background (table heads, hovers) */
+  --bg: 244 245 251;          /* #F4F5FB  page background */
+  --alt: 248 248 253;         /* table heads, hovers */
   --surface: 255 255 255;     /* #FFFFFF  cards */
   --elevated: 255 255 255;    /* menus, dialogs, tooltips */
-  --fg: 15 23 42;             /* #0F172A  primary text */
-  --muted: 100 116 139;       /* #64748B  secondary text */
-  --line: 226 232 240;        /* #E2E8F0  borders */
-  --primary: 37 99 235;       /* #2563EB */
-  --primary-hover: 29 78 216; /* #1D4ED8 */
-  --primary-soft: 239 246 255;/* #EFF6FF */
+  --fg: 17 17 36;             /* #111124  primary text */
+  --muted: 104 110 138;       /* secondary text */
+  --line: 230 232 243;        /* borders */
+  --primary: 109 66 240;      /* #6D42F0 */
+  --primary-hover: 91 44 217; /* #5B2CD9 */
+  --primary-soft: 240 236 255;/* #F0ECFF */
   --on-primary: 255 255 255;
   --success: 21 128 61;  --success-soft: 240 253 244;
   --warning: 180 83 9;   --warning-soft: 255 251 235;
   --danger: 185 28 28;   --danger-soft: 254 242 242;
   --info: 3 105 161;     --info-soft: 240 249 255;
-  --radius-card: 12px;
-  --radius-ctl: 8px;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05);
-  --shadow-pop: 0 10px 30px -8px rgb(15 23 42 / 0.18), 0 2px 6px rgb(15 23 42 / 0.06);
-  --shadow-glow: 0 0 0 1px rgb(var(--primary) / 0.10), 0 8px 24px -10px rgb(var(--primary) / 0.28);
-  --focus: 37 99 235;
-  --chart-1: 37 99 235; --chart-2: 13 148 136; --chart-3: 217 119 6; --chart-4: 124 58 237; --chart-5: 225 29 72; --chart-6: 100 116 139;
-  --grid: 226 232 240;
+  --radius-card: 16px;
+  --radius-ctl: 10px;
+  --shadow-card: 0 1px 2px rgb(40 30 110 / 0.04), 0 6px 20px -8px rgb(40 30 110 / 0.08);
+  --shadow-pop: 0 14px 36px -8px rgb(40 30 110 / 0.22), 0 2px 6px rgb(40 30 110 / 0.06);
+  --shadow-glow: 0 0 0 1px rgb(var(--primary) / 0.14), 0 10px 28px -10px rgb(var(--primary) / 0.35);
+  --focus: 109 66 240;
+  --chart-1: 109 66 240; --chart-2: 20 164 160; --chart-3: 217 119 6; --chart-4: 219 39 119; --chart-5: 225 29 72; --chart-6: 120 124 156;
+  --grid: 230 232 243;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: 15 23 42;             /* #0F172A */
-  --alt: 30 41 59;
-  --surface: 17 24 39;        /* #111827 */
-  --elevated: 30 41 59;       /* #1E293B */
-  --fg: 248 250 252;          /* #F8FAFC */
-  --muted: 148 163 184;       /* #94A3B8 */
-  --line: 51 65 85;           /* #334155 */
-  --primary: 96 165 250;      /* #60A5FA */
-  --primary-hover: 147 197 253;
-  --primary-soft: 23 37 84;   /* restrained dark blue */
-  --on-primary: 15 23 42;
+  --bg: 8 8 16;              /* #080810 */
+  --alt: 20 20 36;
+  --surface: 14 14 26;       /* #0E0E1A */
+  --elevated: 24 24 42;
+  --fg: 245 245 252;
+  --muted: 150 153 182;
+  --line: 40 40 64;
+  --primary: 129 97 252;     /* #8161FC */
+  --primary-hover: 160 134 255;
+  --primary-soft: 34 26 70;
+  --on-primary: 255 255 255;
   --success: 74 222 128; --success-soft: 20 83 45;
   --warning: 251 191 36; --warning-soft: 69 26 3;
   --danger: 248 113 113; --danger-soft: 69 10 10;
   --info: 56 189 248;    --info-soft: 8 47 73;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.015);
   --shadow-pop: 0 14px 34px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
-  --shadow-glow: 0 0 0 1px rgb(var(--primary) / 0.18), 0 8px 24px -10px rgb(var(--primary) / 0.35);
-  --focus: 96 165 250;
-  --chart-1: 96 165 250; --chart-2: 45 212 191; --chart-3: 251 191 36; --chart-4: 167 139 250; --chart-5: 251 113 133; --chart-6: 148 163 184;
-  --grid: 51 65 85;
+  --shadow-glow: 0 0 0 1px rgb(var(--primary) / 0.35), 0 0 24px -4px rgb(var(--primary) / 0.45);
+  --focus: 160 134 255;
+  --chart-1: 139 108 255; --chart-2: 45 212 191; --chart-3: 251 191 36; --chart-4: 244 114 182; --chart-5: 251 113 133; --chart-6: 150 153 182;
+  --grid: 40 40 64;
+
+  --radius-card: 16px;
+  --radius-ctl: 10px;
 }
 
 @layer base {
