@@ -85,11 +85,11 @@ export default function Anomalies() {
     { key: 'c', header: 'Type', sort: 'category', cell: (r) => <CategoryBadge category={r.category} />, csv: (r) => r.category },
     { key: 'rule', header: 'Rule', sort: 'rule_label', cell: (r) => r.rule_label, csv: (r) => r.rule_label },
     { key: 'id', header: 'Sales ID', sort: 'sales_id', cell: (r) => r.sales_id, csv: (r) => r.sales_id },
-    { key: 'm', header: 'Month', sort: 'time_key', cell: (r) => r.month_year, csv: (r) => r.month_year },
+    { key: 'm', header: 'Month', sort: 'time_key', hideOnPhone: true, cell: (r) => r.month_year, csv: (r) => r.month_year },
     { key: 'a', header: 'Account', sort: 'account_desc', cell: (r) => r.account_desc, csv: (r) => r.account_desc },
     { key: 'n', header: 'Net', sort: 'net_sales', align: 'right', cell: (r) => money(r.net_sales), csv: (r) => r.net_sales },
-    { key: 'g', header: 'Gross', sort: 'gross_sales', align: 'right', cell: (r) => money(r.gross_sales), csv: (r) => r.gross_sales },
-    { key: 'e', header: 'Why flagged', cell: (r) => <span className="block max-w-[360px] truncate" title={r.explanation}>{r.explanation}</span>, csv: (r) => r.explanation },
+    { key: 'g', header: 'Gross', sort: 'gross_sales', align: 'right', hideOnPhone: true, cell: (r) => money(r.gross_sales), csv: (r) => r.gross_sales },
+    { key: 'e', header: 'Why flagged', cell: (r) => <span className="block sm:max-w-[360px] sm:truncate line-clamp-3 sm:line-clamp-none" title={r.explanation}>{r.explanation}</span>, csv: (r) => r.explanation },
   ];
   const active = ['category', 'severity', 'rule'].some((k) => sp.get(k));
 
@@ -118,8 +118,8 @@ export default function Anomalies() {
           {sum.isLoading ? <Skeleton className="h-40 w-full" /> : (sum.data ?? []).length === 0 ? <p className="text-sm text-muted py-6 text-center">No rule hits in this period.</p> : (
             <ul className="divide-y divide-line">{[...(sum.data ?? [])].sort((a, b) => b.n - a.n).map((r) => (
               <li key={r.rule_code + r.severity}>
-                <button className="w-full flex items-center justify-between gap-3 py-2 text-sm hover:bg-primary-soft/60 px-1 rounded" onClick={() => setSp(new URLSearchParams({ rule: r.rule_code, severity: r.severity }), { replace: true })}>
-                  <span className="flex items-center gap-2 min-w-0"><Priority severity={r.severity} /><span className="truncate">{r.rule_label}</span></span>
+                <button className="w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2.5 text-sm hover:bg-primary-soft/60 px-1 rounded text-left" onClick={() => setSp(new URLSearchParams({ rule: r.rule_code, severity: r.severity }), { replace: true })}>
+                  <span className="flex items-center gap-2 min-w-0 basis-full sm:basis-auto"><Priority severity={r.severity} /><span className="sm:truncate">{r.rule_label}</span></span>
                   <span className="flex items-center gap-2 shrink-0"><CategoryBadge category={r.category} /><span className="tabular-nums font-medium w-10 text-right">{int(r.n)}</span></span>
                 </button>
               </li>))}</ul>)}

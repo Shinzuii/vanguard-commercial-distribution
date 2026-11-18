@@ -16,7 +16,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 w-[min(92vw,380px)]" role="region" aria-live="polite" aria-label="Notifications">
+      <div className="fixed bottom-20 lg:bottom-4 right-4 left-4 sm:left-auto z-[100] flex flex-col gap-2 sm:w-[380px]" role="region" aria-live="polite" aria-label="Notifications">
         {toasts.map((t) => (
           <div key={t.id} className="card shadow-pop flex items-start gap-2 p-3 text-sm bg-elevated" role={t.kind === 'error' ? 'alert' : 'status'}>
             {t.kind === 'success'

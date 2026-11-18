@@ -62,10 +62,10 @@ export default function Transactions() {
     { key: 'id', header: 'Sales ID', sort: 'sales_id', cell: (r) => r.sales_id, csv: (r) => r.sales_id },
     { key: 'm', header: 'Month', sort: 'time_key', cell: (r) => `${r.month_name.slice(0, 3)} ${r.month_year.slice(3)}`, csv: (r) => r.month_year },
     { key: 'a', header: 'Account', sort: 'account_desc', cell: (r) => r.account_desc, csv: (r) => r.account_desc },
-    { key: 'g', header: 'Product group', sort: 'prod_grp_desc', cell: (r) => r.prod_grp_desc, csv: (r) => r.prod_grp_desc },
+    { key: 'g', header: 'Product group', hideOnPhone: true, sort: 'prod_grp_desc', cell: (r) => r.prod_grp_desc, csv: (r) => r.prod_grp_desc },
     { key: 'p', header: 'Product', sort: 'prod_desc', cell: (r) => r.prod_desc, csv: (r) => r.prod_desc },
-    { key: 'r', header: 'Region', sort: 'region_desc', cell: (r) => r.region_desc, csv: (r) => r.region_desc },
-    { key: 'v', header: 'Vendor', sort: 'vendor_desc', cell: (r) => r.vendor_desc, csv: (r) => r.vendor_desc },
+    { key: 'r', header: 'Region', hideOnPhone: true, sort: 'region_desc', cell: (r) => r.region_desc, csv: (r) => r.region_desc },
+    { key: 'v', header: 'Vendor', hideOnPhone: true, sort: 'vendor_desc', cell: (r) => r.vendor_desc, csv: (r) => r.vendor_desc },
     { key: 'n', header: 'Net sales', sort: 'net_sales', align: 'right', cell: (r) => money(r.net_sales), csv: (r) => r.net_sales },
     { key: 'gs', header: 'Gross sales', sort: 'gross_sales', align: 'right', cell: (r) => money(r.gross_sales), csv: (r) => r.gross_sales },
   ];

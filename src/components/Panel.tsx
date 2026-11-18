@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorState, Section, Skeleton } from '@/components/ui';
 import { rpc } from '@/lib/rpc';
 import { friendlyError } from '@/lib/errors';
+import { useIsPhone } from '@/hooks/useIsPhone';
 
 export const C = (n: number) => `rgb(var(--chart-${n}))`;
 export const AXIS = { stroke: 'rgb(var(--muted))', fontSize: 11 } as const;
@@ -17,11 +18,13 @@ export function ChartPanel<T>({ title, description, fn, args, children, height =
   title: string; description?: string; fn: string; args: Record<string, unknown>;
   children: (d: T) => ReactNode; height?: number; summary?: (d: T) => string; actions?: ReactNode;
 }) {
+  const phone = useIsPhone();
+  const h = phone ? Math.min(height, 230) : height;
   const q = useQuery({ queryKey: ['rpc', fn, args], queryFn: () => rpc<T>(fn, args) });
   const empty = Array.isArray(q.data) && q.data.length === 0;
   return (
     <Section title={title} description={description} actions={actions}>
-      <div style={{ height }} className="w-full overflow-x-clip">
+      <div style={{ height: h }} className="w-full overflow-x-clip">
         {q.isLoading ? <Skeleton className="h-full w-full" />
           : q.error ? <ErrorState message={friendlyError(q.error)} onRetry={() => q.refetch()} />
           : !q.data || empty ? <EmptyState title="No data for this period" hint="Try a wider date range." />

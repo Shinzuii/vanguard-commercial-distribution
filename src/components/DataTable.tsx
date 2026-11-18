@@ -16,6 +16,8 @@ export interface Column<T> {
   csv?: (row: T) => string | number | null | undefined;
   align?: 'right';
   className?: string;
+  /** leave out of the card layout on phones (keeps cards short) */
+  hideOnPhone?: boolean;
 }
 
 interface Props<T> {
@@ -59,16 +61,16 @@ export function DataTable<T>({ table, columns, rowKey, onRowClick, searchPlaceho
   return (
     <div className="card overflow-hidden">
       <div className="p-3 flex flex-wrap items-center gap-2 border-b border-line">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
+        <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-sm">
           <Search className="h-4 w-4 absolute left-2.5 top-2.5 text-muted" aria-hidden />
           <input className="ctl pl-8" type="search" aria-label="Search table" placeholder={searchPlaceholder}
                  value={table.search} onChange={(e) => table.setSearch(e.target.value)} />
         </div>
-        {filters}
+        {filters && <div className="grid grid-cols-2 gap-2 w-full sm:contents">{filters}</div>}
         {active && onClear && (
           <Button variant="ghost" size="sm" onClick={() => { table.setSearch(''); onClear(); }}><X className="h-3.5 w-3.5" aria-hidden />Clear filters</Button>
         )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2">
           {toolbarExtra}
           {exportName && (
             <Button size="sm" onClick={doExport} loading={exporting} disabled={count === 0}><Download className="h-4 w-4" aria-hidden />Export CSV</Button>
@@ -91,9 +93,9 @@ export function DataTable<T>({ table, columns, rowKey, onRowClick, searchPlaceho
         {!table.isLoading && rows.map((r) => (
           <li key={rowKey(r)} className={clsx('p-3 text-sm', onRowClick && 'cursor-pointer active:bg-primary-soft')} onClick={() => onRowClick?.(r)}
               tabIndex={onRowClick ? 0 : undefined} onKeyDown={(e) => { if (onRowClick && e.key === 'Enter') onRowClick(r); }}>
-            <div className="font-medium">{columns[0].cell(r)}</div>
+            <div className="font-medium"><span className="text-[11px] uppercase tracking-wide text-muted font-normal mr-1.5">{columns[0].header}</span>{columns[0].cell(r)}</div>
             <dl className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1">
-              {columns.slice(1).map((c) => (<div key={c.key} className="min-w-0"><dt className="text-[11px] uppercase tracking-wide text-muted">{c.header}</dt><dd className="break-words">{c.cell(r)}</dd></div>))}
+              {columns.slice(1).filter((c) => !c.hideOnPhone).map((c) => (<div key={c.key} className="min-w-0"><dt className="text-[11px] uppercase tracking-wide text-muted">{c.header}</dt><dd className="break-words">{c.cell(r)}</dd></div>))}
             </dl>
           </li>
         ))}

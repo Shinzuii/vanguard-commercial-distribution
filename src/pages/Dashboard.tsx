@@ -8,6 +8,7 @@ import { DateRangePicker } from '@/components/DateRangePicker';
 import { AXIS, C, ChartPanel, tooltipStyle } from '@/components/Panel';
 import { Button, Delta, ErrorState, PageHeader, Section, Select, Skeleton } from '@/components/ui';
 import { rpc } from '@/lib/rpc';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { supabase } from '@/lib/supabase';
 import { change, int, money, moneyCompact } from '@/lib/format';
 import { friendlyError } from '@/lib/errors';
@@ -23,17 +24,17 @@ function KpiCard({ label, value, icon, desc, tip, delta, goodWhen, to, hero, wid
   const body = (
     <>
       <div className="flex items-center justify-between">
-        <span className="text-sm text-muted flex items-center gap-1">{label}<span title={tip} aria-label={tip} className="cursor-help"><Info className="h-3.5 w-3.5" aria-hidden /></span></span>
+        <span className="text-sm text-muted flex items-center gap-1">{label}<span title={tip} aria-label={tip} className="cursor-help hidden sm:inline"><Info className="h-3.5 w-3.5" aria-hidden /></span></span>
         <span className="h-8 w-8 rounded-ctl bg-primary-soft text-primary grid place-items-center">{icon}</span>
       </div>
-      <p className={`mt-1.5 font-semibold tabular-nums tracking-tight ${hero ? 'text-3xl sm:text-4xl' : 'text-xl'}`}>{value}</p>
+      <p className={`mt-1.5 font-semibold tabular-nums tracking-tight ${hero ? 'text-2xl sm:text-4xl' : 'text-xl'}`}>{value}</p>
       <p className="text-xs text-muted mt-0.5 line-clamp-2">{desc}</p>
-      {delta !== undefined && (hero || delta !== null) && <div className="mt-2"><Delta value={delta} goodWhen={goodWhen} /></div>}
+      {delta !== undefined && delta !== null && <div className="mt-2"><Delta value={delta} goodWhen={goodWhen} /></div>}
     </>
   );
   return to
-    ? <Link to={to} className={`card card-interactive block ${wide ? 'xl:col-span-2' : ''} ${hero ? 'p-5' : 'p-3 sm:p-4'}`}>{body}</Link>
-    : <div className={`card card-interactive ${wide ? 'xl:col-span-2' : ''} ${hero ? 'p-5' : 'p-3 sm:p-4'}`}>{body}</div>;
+    ? <Link to={to} className={`card card-interactive block ${wide ? 'xl:col-span-2' : ''} ${hero ? 'p-3.5 sm:p-5' : 'p-3 sm:p-4'}`}>{body}</Link>
+    : <div className={`card card-interactive ${wide ? 'xl:col-span-2' : ''} ${hero ? 'p-3.5 sm:p-5' : 'p-3 sm:p-4'}`}>{body}</div>;
 }
 
 const TABLES = ['sales_fact', 'product_dimension', 'account_dimension', 'time_dimension', 'vendor_dimension', 'region_dimension'] as const;
@@ -74,7 +75,7 @@ function FirstRunHint() {
   return (
     <div className="card bg-primary-soft border-primary/30 p-3 mb-4 flex items-start gap-3 text-sm" role="note">
       <Lightbulb className="h-4 w-4 mt-0.5 text-primary shrink-0" aria-hidden />
-      <p className="flex-1">Tips: the <strong>date filter</strong> changes every number on the page. Press <kbd className="px-1 rounded border border-line bg-surface text-xs">/</kbd> to search. <strong>Confirmed errors</strong> break a data rule; <strong>needs review</strong> is unusual but may be legitimate. Click a bar in a chart to see its transactions.</p>
+      <p className="flex-1">Tip: the <strong>date filter</strong> changes every number on the page. <span className="hidden sm:inline">Press <kbd className="px-1 rounded border border-line bg-surface text-xs">/</kbd> to search. </span>Tap a chart bar to see its transactions.</p>
       <button onClick={close} aria-label="Dismiss tips" className="text-muted hover:text-fg"><X className="h-4 w-4" /></button>
     </div>
   );
@@ -92,7 +93,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Executive overview" description={`Sales performance for ${label(range)}${prev ? `, compared with ${label(prev)}` : ' (no earlier period to compare)'}.`} actions={<><DateRangePicker /><Button onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden />Print / Save PDF</Button></>} />
+      <PageHeader title="Executive overview" description={`Sales performance for ${label(range)}${prev ? `, compared with ${label(prev)}` : ' (no earlier period to compare)'}.`} actions={<><DateRangePicker /><Button className="hidden sm:inline-flex" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden />Print / Save PDF</Button></>} />
       <p className="print-only text-sm mb-3">Vanguard Commercial Distribution · report generated {new Date().toLocaleDateString('en-US', { dateStyle: 'long' })} · {label(range)}</p>
       <FirstRunHint />
       <p className="sr-only" aria-live="polite">{`Showing ${label(range)}`}</p>
@@ -103,7 +104,7 @@ export default function Dashboard() {
             <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">{[0, 1].map((i) => <div key={i} className="card p-5"><Skeleton className="h-4 w-24" /><Skeleton className="h-10 w-40 mt-3" /><Skeleton className="h-3 w-48 mt-3" /></div>)}</div>
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">{Array.from({ length: 7 }).map((_, i) => <div key={i} className="card p-3 sm:p-4"><Skeleton className="h-4 w-20" /><Skeleton className="h-6 w-24 mt-2" /><Skeleton className="h-3 w-28 mt-2" /></div>)}</div>
           </> : <>
-            <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <KpiCard hero label="Net sales" value={money(k.net_sales, true)} icon={<BadgeDollarSign className="h-4 w-4" />} desc={`Revenue after discounts · ${int(k.transactions)} transactions`} tip="Sum of net_sales for the selected months." delta={d((x) => x.net_sales)} />
               <KpiCard hero label="Flagged records" value={int(k.anomalies)} icon={<ShieldAlert className="h-4 w-4" />} desc={`${int(k.confirmed_errors)} confirmed data errors · the rest need review`} tip="Distinct transactions flagged by the anomaly rules. Flags mean 'check this', not 'wrong'." delta={d((x) => x.anomalies)} goodWhen="down" to="/anomalies" />
             </div>
@@ -168,11 +169,14 @@ export default function Dashboard() {
 
 function Horizontal({ rows, wide, param }: { rows: Brk[]; wide?: boolean; param: string }) {
   const nav = useNavigate();
+  const phone = useIsPhone();
+  const yw = phone ? 96 : wide ? 210 : 150;
+  const cut = phone ? 14 : wide ? 32 : 22;
   return (
     <ResponsiveContainer><BarChart data={rows} layout="vertical" margin={{ left: 8, right: 16 }}>
       <CartesianGrid strokeDasharray="3 3" horizontal={false} />
       <XAxis type="number" {...AXIS} tickFormatter={(v) => moneyCompact(v)} />
-      <YAxis type="category" dataKey="label" {...AXIS} width={wide ? 210 : 150} interval={0} tickFormatter={(s: string) => (s.length > (wide ? 32 : 22) ? s.slice(0, wide ? 31 : 21) + '…' : s)} />
+      <YAxis type="category" dataKey="label" {...AXIS} width={yw} interval={0} tickFormatter={(s: string) => (s.length > cut ? s.slice(0, cut - 1) + '…' : s)} />
       <Tooltip {...tooltipStyle} formatter={(v: number, n: string) => [money(v, true), n]} labelFormatter={(l) => String(l)} />
       <Bar dataKey="net_sales" name="Net sales" fill={C(1)} radius={[0, 3, 3, 0]} cursor="pointer"
            onClick={(d: { label?: string; payload?: { label?: string } }) => { const l = d.label ?? d.payload?.label; if (l) nav(`/transactions?${param}=${encodeURIComponent(l)}`); }} />

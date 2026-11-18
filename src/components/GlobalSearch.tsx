@@ -5,6 +5,7 @@ import { Search } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { cleanTerm } from '@/hooks/useTable';
 import { useDebounced } from '@/hooks/useDebounced';
+import { useIsPhone } from '@/hooks/useIsPhone';
 
 interface Hit { kind: string; id: string; label: string; sub?: string; to: string }
 
@@ -30,6 +31,7 @@ async function search(term: string): Promise<Hit[]> {
 }
 
 export function GlobalSearch() {
+  const phone = useIsPhone();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [idx, setIdx] = useState(0);
@@ -60,7 +62,7 @@ export function GlobalSearch() {
     <div ref={box} className="relative w-full max-w-md">
       <Search className="h-4 w-4 absolute left-2.5 top-2.5 text-muted" aria-hidden />
       <input ref={input} className="ctl pl-8" type="search" role="combobox" aria-expanded={show} aria-controls="gs-list" aria-label="Search accounts, products, vendors, regions or a sales ID"
-             placeholder="Search accounts, products, vendors, sales ID…  ( / )" value={q}
+             placeholder={phone ? 'Search…' : 'Search accounts, products, vendors, sales ID…  ( / )'} value={q}
              onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
              onKeyDown={(e) => {
                if (e.key === 'ArrowDown') { e.preventDefault(); setIdx((i) => Math.min(i + 1, data.length - 1)); }

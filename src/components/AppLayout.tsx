@@ -93,7 +93,6 @@ export function AppLayout() {
       )}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="no-print sticky top-0 z-30 h-14 flex items-center gap-3 px-3 sm:px-5 border-b border-line bg-surface/95 backdrop-blur">
-          <button className="lg:hidden text-muted" aria-label="Open menu" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
           <span className="hidden md:block font-semibold shrink-0">{title}</span>
           <GlobalSearch />
           {ready && usesPeriod && <span className="hidden xl:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary-soft text-primary text-xs font-medium px-2.5 py-1" title="Active date filter">{label(range)}</span>}
@@ -120,10 +119,23 @@ export function AppLayout() {
             </div>
           </div>
         </header>
-        <main id="main" className="flex-1 p-3 sm:p-6 max-w-[1600px] w-full mx-auto">
+        <main id="main" className="flex-1 p-3 pb-24 sm:p-6 sm:pb-24 lg:pb-6 max-w-[1600px] w-full mx-auto">
           <ErrorBoundary key={loc.pathname}><Outlet /></ErrorBoundary>
         </main>
       </div>
+
+      {/* Phones and tablets: bottom tab bar */}
+      <nav aria-label="Quick navigation" className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface/95 backdrop-blur grid grid-cols-5"
+           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        {[{ to: '/', label: 'Home', icon: LayoutDashboard, end: true }, { to: '/anomalies', label: 'Anomalies', icon: ShieldAlert }, { to: '/transactions', label: 'Sales', icon: ListOrdered }, { to: '/compare', label: 'Compare', icon: GitCompareArrows }].map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => clsx('flex flex-col items-center justify-center gap-0.5 h-14 text-[11px] font-medium transition-colors', isActive ? 'text-primary' : 'text-muted')}>
+            {({ isActive }) => (<><span className={clsx('h-7 w-12 grid place-items-center rounded-full transition-colors', isActive && 'bg-primary-soft')}><n.icon className="h-5 w-5" aria-hidden /></span>{n.label}</>)}
+          </NavLink>
+        ))}
+        <button onClick={() => setOpen(true)} className="flex flex-col items-center justify-center gap-0.5 h-14 text-[11px] font-medium text-muted" aria-label="More pages">
+          <span className="h-7 w-12 grid place-items-center"><Menu className="h-5 w-5" aria-hidden /></span>More
+        </button>
+      </nav>
       <Modal open={profile} onClose={() => setProfile(false)} title="Display name">
         <form onSubmit={(e) => { e.preventDefault(); void saveName(); }} className="space-y-4">
           <div><label htmlFor="dn" className="text-sm font-medium">Name shown in the header</label>
