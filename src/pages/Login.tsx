@@ -27,7 +27,7 @@ function KofiWidget() {
     document.body.appendChild(sc);
     return () => { sc.onload = null; };
   }, []);
-  return <div ref={box} className="flex justify-center mt-4 min-h-[36px]" />;
+  return <div ref={box} className="fixed bottom-4 right-4 z-10" />;
 }
 
 type Mode = 'signin' | 'forgot' | 'reset';
