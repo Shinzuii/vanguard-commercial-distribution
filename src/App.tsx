@@ -14,6 +14,8 @@ const Compare = lazy(() => import('@/pages/Compare'));
 const Discounts = lazy(() => import('@/pages/Discounts'));
 const Explore = lazy(() => import('@/pages/Explore'));
 const AccountDetail = lazy(() => import('@/pages/AccountDetail'));
+const FinalCompare = lazy(() => import('@/pages/FinalCompare'));
+const Mining = lazy(() => import('@/pages/Mining'));
 const Dimensions = lazy(() => import('@/pages/Dimensions'));
 
 /** Protected routes: no session (or a password-recovery session) means back to the login page. */
@@ -39,6 +41,8 @@ export default function App() {
           <Route path="discounts" element={<Discounts />} />
           <Route path="explore" element={<Explore />} />
           <Route path="accounts/:key" element={<AccountDetail />} />
+          <Route path="final" element={<FinalCompare />} />
+          <Route path="mining" element={<Mining />} />
           <Route path="dimensions" element={<Dimensions />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

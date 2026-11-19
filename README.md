@@ -108,3 +108,10 @@ Only the publishable key is used in the browser.
 3. Run each query in `sql/02_scenarios.sql` and screenshot the results.
 
 The earlier Vanguard operational app (13 extra tables) was removed at the owner's request; it remains in git history.
+
+## Final examination additions
+
+- **Midterm vs Final** (`/final`): the four midterm scenarios run on a 1,000-row midterm-size sample (`sales_id <= 1000`) and on the full warehouse, with side-by-side charts, a figures table and an automatic root-cause explanation.
+- **Data Mining** (`/mining`): anomaly detection (z-score, IQR, modified z/MAD, discount-rate z) per product group, with evaluation metrics, threshold sensitivity, flagged lines and recommendations.
+- New read-only `security invoker` functions in `sql/07_final_exam_functions.sql` (`bi_mining_*`, `bi_scenario_compare`, `bi_scenario_monthly`), granted to `authenticated` only. Rollback lines are in `sql/05_bi_functions_rollback.sql`.
+- No tables, columns or rows were changed. **No rows were inserted**, so the warehouse still has 16,000 fact rows, and the original midterm snapshot is not stored, so the "midterm" side is a sample (see the note on the page).

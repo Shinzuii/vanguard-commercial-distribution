@@ -18,6 +18,8 @@ const NAV = [
   { to: '/discounts', label: 'Discounts', icon: Percent },
   { to: '/explore', label: 'Explore', icon: Grid3x3 },
   { to: '/scenarios', label: 'Midterm Scenarios', icon: BookOpenCheck },
+  { to: '/final', label: 'Midterm vs Final', icon: GitCompareArrows },
+  { to: '/mining', label: 'Data Mining', icon: ShieldAlert },
   { to: '/dimensions', label: 'Dimensions', icon: Shapes },
 ];
 
