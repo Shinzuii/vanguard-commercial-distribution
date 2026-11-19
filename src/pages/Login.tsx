@@ -1,9 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Boxes, Eye, EyeOff } from 'lucide-react';
 import { supabase, isConfigured } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button, Field, Input } from '@/components/ui';
+
+let kofiLoaded = false;
+
+/** After the third-party script has run, reload so it is not left running inside the signed-in app. */
+function HardRedirect() {
+  useEffect(() => { window.location.replace('/'); }, []);
+  return null;
+}
+
+/** Ko-fi widget, loaded on the signed-out login page only. Uses getHTML() because draw() relies on document.write. */
+function KofiWidget() {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const w = window as unknown as { kofiwidget2?: { init: (a: string, b: string, c: string) => void; getHTML: () => string } };
+    const render = () => { if (box.current && w.kofiwidget2) { w.kofiwidget2.init('Support me on Ko-fi', '#e8410e', 'Q5L62AXQS2'); box.current.innerHTML = w.kofiwidget2.getHTML(); } };
+    if (w.kofiwidget2) { render(); return; }
+    const sc = document.createElement('script');
+    sc.src = 'https://storage.ko-fi.com/cdn/widget/Widget_2.js';
+    sc.async = true;
+    sc.onload = () => { kofiLoaded = true; render(); };
+    document.body.appendChild(sc);
+    return () => { sc.onload = null; };
+  }, []);
+  return <div ref={box} className="flex justify-center mt-4 min-h-[36px]" />;
+}
 
 type Mode = 'signin' | 'forgot' | 'reset';
 
@@ -28,7 +53,7 @@ export default function Login() {
   const [fieldErr, setFieldErr] = useState<{ email?: string; password?: string }>({});
 
   const effective: Mode = recovering ? 'reset' : mode;
-  if (!loading && session && !recovering) return <Navigate to="/" replace />;
+  if (!loading && session && !recovering) return kofiLoaded ? <HardRedirect /> : <Navigate to="/" replace />;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -98,6 +123,7 @@ export default function Login() {
           )}
         </form>
         <p className="text-xs text-muted text-center mt-4">Access is limited to accounts created by the project owner in Supabase Auth.</p>
+        <KofiWidget />
       </div>
     </div>
   );
