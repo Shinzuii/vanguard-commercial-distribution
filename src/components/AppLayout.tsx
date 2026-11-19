@@ -79,6 +79,10 @@ export function AppLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-2 focus:bg-surface">Skip to content</a>
       <aside className={clsx('no-print hidden lg:flex shrink-0 flex-col border-r border-line bg-surface sticky top-0 h-screen transition-[width] duration-200', collapsed ? 'w-16' : 'w-60')}>
         {brand(collapsed)}{nav(collapsed)}
+        <a href="https://ko-fi.com/Q5L62AXQS2" target="_blank" rel="noopener noreferrer" title="Support me on Ko-fi"
+          className="no-print mx-3 mb-2 flex h-9 items-center justify-center rounded-lg text-sm font-medium text-white hover:opacity-90" style={{ background: '#e8410e' }}>
+          {collapsed ? '☕' : '☕ Support me on Ko-fi'}
+        </a>
         <button onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                 className="m-3 h-9 flex items-center justify-center gap-2 rounded-ctl text-muted hover:text-fg hover:bg-primary-soft text-sm">
           {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <><PanelLeftClose className="h-4 w-4" />Collapse</>}
