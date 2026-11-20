@@ -2,11 +2,11 @@ import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ArrowRight, Lightbulb, X, Printer, BadgeDollarSign, Banknote, Building2, Database, Info, Percent, Receipt, ShieldAlert, ShieldX, TrendingUp } from 'lucide-react';
+import { ArrowRight, Printer, BadgeDollarSign, Banknote, Building2, Database, Info, Percent, Receipt, ShieldAlert, ShieldX, TrendingUp } from 'lucide-react';
 import { useDateRange } from '@/contexts/DateRangeContext';
 import { DateRangePicker } from '@/components/DateRangePicker';
 import { AXIS, C, ChartPanel, tooltipStyle } from '@/components/Panel';
-import { Button, Delta, ErrorState, PageHeader, Section, Select, Skeleton } from '@/components/ui';
+import { Button, Delta, ErrorState, PageHeader, Select, Skeleton } from '@/components/ui';
 import { rpc } from '@/lib/rpc';
 import { useIsPhone } from '@/hooks/useIsPhone';
 import { supabase } from '@/lib/supabase';
@@ -24,10 +24,10 @@ function KpiCard({ label, value, icon, desc, tip, delta, goodWhen, to, hero, wid
   const body = (
     <>
       <div className="flex items-center justify-between">
-        <span className="text-sm text-muted flex items-center gap-1">{label}<span title={tip} aria-label={tip} className="cursor-help hidden sm:inline"><Info className="h-3.5 w-3.5" aria-hidden /></span></span>
-        <span className="h-8 w-8 rounded-ctl bg-primary-soft text-primary grid place-items-center">{icon}</span>
+        <span className="text-sm font-medium text-muted flex items-center gap-1">{label}<span title={tip} aria-label={tip} className="cursor-help hidden sm:inline"><Info className="h-3.5 w-3.5" aria-hidden /></span></span>
+        <span className="text-muted" aria-hidden>{icon}</span>
       </div>
-      <p className={`mt-1.5 font-semibold tabular-nums tracking-tight ${hero ? 'text-2xl sm:text-4xl' : 'text-xl'}`}>{value}</p>
+      <p className={`mt-1.5 font-semibold tabular-nums tracking-tight ${hero ? 'text-2xl sm:text-3xl' : 'text-xl'}`}>{value}</p>
       <p className="text-xs text-muted mt-0.5 line-clamp-2">{desc}</p>
       {delta !== undefined && delta !== null && <div className="mt-2"><Delta value={delta} goodWhen={goodWhen} /></div>}
     </>
@@ -68,19 +68,6 @@ function AttentionStrip({ from, to }: { from: number; to: number }) {
   );
 }
 
-function FirstRunHint() {
-  const [open, setOpen] = useState(() => { try { return localStorage.getItem('vcd-hint') !== '1'; } catch { return true; } });
-  if (!open) return null;
-  const close = () => { setOpen(false); try { localStorage.setItem('vcd-hint', '1'); } catch { /* ignore */ } };
-  return (
-    <div className="card bg-primary-soft border-primary/30 p-3 mb-4 flex items-start gap-3 text-sm" role="note">
-      <Lightbulb className="h-4 w-4 mt-0.5 text-primary shrink-0" aria-hidden />
-      <p className="flex-1">Tip: the <strong>date filter</strong> changes every number on the page. <span className="hidden sm:inline">Press <kbd className="px-1 rounded border border-line bg-surface text-xs">/</kbd> to search. </span>Tap a chart bar to see its transactions.</p>
-      <button onClick={close} aria-label="Dismiss tips" className="text-muted hover:text-fg"><X className="h-4 w-4" /></button>
-    </div>
-  );
-}
-
 export default function Dashboard() {
   const tot = useTotalRecords();
   const { range, prev, label, ready } = useDateRange();
@@ -95,7 +82,6 @@ export default function Dashboard() {
     <>
       <PageHeader title="Executive overview" description={`Sales performance for ${label(range)}${prev ? `, compared with ${label(prev)}` : ' (no earlier period to compare)'}.`} actions={<><DateRangePicker /><Button className="hidden sm:inline-flex" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden />Print / Save PDF</Button></>} />
       <p className="print-only text-sm mb-3">Vanguard Commercial Distribution · report generated {new Date().toLocaleDateString('en-US', { dateStyle: 'long' })} · {label(range)}</p>
-      <FirstRunHint />
       <p className="sr-only" aria-live="polite">{`Showing ${label(range)}`}</p>
       <AttentionStrip from={range.from} to={range.to} />
       {cur.error ? <ErrorState message={friendlyError(cur.error)} onRetry={() => cur.refetch()} /> : (
@@ -131,7 +117,7 @@ export default function Dashboard() {
               <ResponsiveContainer><LineChart data={rows.map((r) => ({ ...r, m: monthLabel(r) }))} margin={{ left: 4, right: 12, top: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="m" {...AXIS} interval="preserveStartEnd" minTickGap={24} /><YAxis {...AXIS} tickFormatter={(v) => moneyCompact(v)} width={56} />
-                <Tooltip {...tooltipStyle} formatter={(v: number, n: string) => [money(v, true), n]} /><Legend />
+                <Tooltip {...tooltipStyle} formatter={(v: number, n: string) => [money(v, true), n]} /><Legend iconType="plainline" wrapperStyle={{ fontSize: 12, paddingTop: 4 }} />
                 <Line type="monotone" dataKey="net_sales" name="Net sales" stroke={C(1)} strokeWidth={2} dot={false} />
                 <Line type="monotone" dataKey="gross_sales" name="Gross sales" stroke={C(2)} strokeWidth={2} dot={false} strokeDasharray="5 3" />
               </LineChart></ResponsiveContainer>)}
@@ -141,7 +127,7 @@ export default function Dashboard() {
           {(rows) => (
             <ResponsiveContainer><BarChart data={rows.map((r) => ({ ...r, m: monthLabel(r) }))} margin={{ left: -12, right: 8, top: 8 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="m" {...AXIS} interval="preserveStartEnd" minTickGap={24} /><YAxis {...AXIS} allowDecimals={false} />
-              <Tooltip {...tooltipStyle} /><Bar dataKey="anomalies" name="Flagged" fill={C(5)} radius={[3, 3, 0, 0]} />
+              <Tooltip {...tooltipStyle} /><Bar dataKey="anomalies" name="Flagged" fill={C(5)} radius={[3, 3, 0, 0]} maxBarSize={14} />
             </BarChart></ResponsiveContainer>)}
         </ChartPanel>
       </div>
@@ -162,7 +148,7 @@ export default function Dashboard() {
           </ChartPanel>
         </div>
       </div>
-      <Section className="mt-4"><p className="text-xs text-muted">Every figure on this page is calculated by read-only SQL functions over <code>sales_fact</code> and its dimensions. Nothing is stored or estimated in the browser.</p></Section>
+      <p className="text-xs text-muted mt-6 mb-2">Every figure on this page is calculated by read-only SQL functions over <code>sales_fact</code> and its dimensions. Nothing is stored or estimated in the browser.</p>
     </>
   );
 }
@@ -178,7 +164,7 @@ function Horizontal({ rows, wide, param }: { rows: Brk[]; wide?: boolean; param:
       <XAxis type="number" {...AXIS} tickFormatter={(v) => moneyCompact(v)} />
       <YAxis type="category" dataKey="label" {...AXIS} width={yw} interval={0} tickFormatter={(s: string) => (s.length > cut ? s.slice(0, cut - 1) + '…' : s)} />
       <Tooltip {...tooltipStyle} formatter={(v: number, n: string) => [money(v, true), n]} labelFormatter={(l) => String(l)} />
-      <Bar dataKey="net_sales" name="Net sales" fill={C(1)} radius={[0, 3, 3, 0]} cursor="pointer"
+      <Bar dataKey="net_sales" name="Net sales" fill={C(1)} radius={[0, 3, 3, 0]} barSize={20} cursor="pointer"
            onClick={(d: { label?: string; payload?: { label?: string } }) => { const l = d.label ?? d.payload?.label; if (l) nav(`/transactions?${param}=${encodeURIComponent(l)}`); }} />
     </BarChart></ResponsiveContainer>
   );
