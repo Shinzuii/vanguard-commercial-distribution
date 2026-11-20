@@ -119,3 +119,10 @@
 .plan-card:nth-child(1) { animation-delay: 0.12s; }
 .plan-card:nth-child(2) { animation-delay: 0.2s; }
 .plan-card:nth-child(3) { animation-delay: 0.28s; }
+
+/* Piccolo message: image drops in with a bounce, text rises after it */
+@keyframes pic-pop { 0% { opacity: 0; transform: scale(0.4) rotate(-6deg); } 55% { opacity: 1; transform: scale(1.08) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+@keyframes pic-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.pic-img { animation: pic-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+.pic-text { animation: pic-rise 0.45s ease-out 0.4s both; }
+.pic-sub { animation: pic-rise 0.45s ease-out 0.6s both; }

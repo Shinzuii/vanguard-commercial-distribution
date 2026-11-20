@@ -72,18 +72,18 @@ function RegisterJoke({ open, onClose }: { open: boolean; onClose: () => void })
   useEffect(() => stop, []);
 
   if (piccolo) return (
-    <Modal open={open} onClose={close} title="Payment declined">
+    <Modal key="piccolo" open={open} onClose={close} title="Payment declined">
       <div className="text-center">
-        <img src="/piccolo.png" alt="Piccolo looking unimpressed" className="mx-auto rounded-xl w-48 max-w-full" />
-        <p className="font-semibold mt-3">Sorry! you don't have enough aura to pay for this. So I'm sending you here.</p>
-        <p className="text-sm text-muted mt-1" role="status">Redirecting in {Math.max(left, 0)}s…</p>
+        <img src="/piccolo.png" alt="Piccolo looking unimpressed" className="pic-img mx-auto rounded-xl w-48 max-w-full" />
+        <p className="pic-text font-semibold mt-3">Sorry! you don't have enough aura to pay for this. So I'm sending you here.</p>
+        <p className="pic-sub text-sm text-muted mt-1" role="status">Redirecting in {Math.max(left, 0)}s…</p>
         <Button size="sm" className="mt-3" onClick={close}>I'll stay here</Button>
       </div>
     </Modal>
   );
 
   return (
-    <Modal open={open} onClose={close} title="Choose your plan" wide>
+    <Modal key="plans" open={open} onClose={close} title="Choose your plan" wide>
       <div className="grid sm:grid-cols-3 gap-3">
         {PLANS.map((p) => (
           <div key={p.name} className="plan-card rounded-xl border border-line bg-surface p-4 flex flex-col">
