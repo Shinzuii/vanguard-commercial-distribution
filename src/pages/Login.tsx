@@ -36,10 +36,47 @@ const PLANS = [
   { name: 'Ultra', price: '$49.99/mo', perks: ['Everything in Pro Max', 'Dark mode AND light mode', 'A warm feeling of exclusivity'], quip: 'Ultra: includes absolutely nothing extra.' },
 ];
 
+const RICK = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+const WAIT = 16;
+
 /** A joke "register" popup. It never creates accounts or collects any details. */
 function RegisterJoke({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [msg, setMsg] = useState('');
-  const close = () => { setMsg(''); onClose(); };
+  const [piccolo, setPiccolo] = useState(false);
+  const [left, setLeft] = useState(WAIT);
+  const audio = useRef<HTMLAudioElement | null>(null);
+
+  const stop = () => { audio.current?.pause(); audio.current = null; };
+  const close = () => { stop(); setPiccolo(false); setLeft(WAIT); onClose(); };
+  const subscribe = () => {
+    // Started inside the click so the browser allows the sound.
+    stop();
+    const a = new Audio('/piccolo-aura.mp3');
+    a.loop = true;
+    a.play().catch(() => { /* sound blocked: the joke still works silently */ });
+    audio.current = a;
+    setLeft(WAIT);
+    setPiccolo(true);
+  };
+
+  useEffect(() => {
+    if (!piccolo) return;
+    const t = setInterval(() => setLeft((n) => n - 1), 1000);
+    return () => clearInterval(t);
+  }, [piccolo]);
+  useEffect(() => { if (piccolo && left <= 0) { stop(); window.location.href = RICK; } }, [piccolo, left]);
+  useEffect(() => stop, []);
+
+  if (piccolo) return (
+    <Modal open={open} onClose={close} title="Payment declined">
+      <div className="text-center">
+        <img src="/piccolo.png" alt="Piccolo looking unimpressed" className="mx-auto rounded-xl w-48 max-w-full" />
+        <p className="font-semibold mt-3">Sorry! you don't have enough aura to pay for this. So I'm sending you here.</p>
+        <p className="text-sm text-muted mt-1" role="status">Redirecting in {Math.max(left, 0)}s…</p>
+        <Button size="sm" className="mt-3" onClick={close}>I'll stay here</Button>
+      </div>
+    </Modal>
+  );
+
   return (
     <Modal open={open} onClose={close} title="Choose your plan" wide>
       <div className="grid sm:grid-cols-3 gap-3">
@@ -48,11 +85,11 @@ function RegisterJoke({ open, onClose }: { open: boolean; onClose: () => void })
             <div className="font-semibold">{p.name}</div>
             <div className="text-xl font-bold my-1">{p.price}</div>
             <ul className="text-sm text-muted space-y-1 mb-3 flex-1 list-disc pl-4">{p.perks.map((x) => <li key={x}>{x}</li>)}</ul>
-            <Button variant="primary" size="sm" onClick={() => setMsg(p.quip + ' Just kidding: nothing is charged, and accounts are created by the owner.')}>Subscribe</Button>
+            <Button variant="primary" size="sm" onClick={subscribe}>Subscribe</Button>
           </div>
         ))}
       </div>
-      <p className="text-sm text-center mt-4 min-h-[20px]" role="status">{msg || 'Totally serious pricing. Totally not a joke.'}</p>
+      <p className="text-sm text-center mt-4">Totally serious pricing. Totally not a joke.</p>
     </Modal>
   );
 }
