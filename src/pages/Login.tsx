@@ -37,7 +37,7 @@ const PLANS = [
 ];
 
 const RICK = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
-const WAIT = 16;
+const WAIT = 10;
 
 /** A joke "register" popup. It never creates accounts or collects any details. */
 function RegisterJoke({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -63,7 +63,12 @@ function RegisterJoke({ open, onClose }: { open: boolean; onClose: () => void })
     const t = setInterval(() => setLeft((n) => n - 1), 1000);
     return () => clearInterval(t);
   }, [piccolo]);
-  useEffect(() => { if (piccolo && left <= 0) { stop(); window.location.href = RICK; } }, [piccolo, left]);
+  useEffect(() => { if (piccolo && left <= 0) {
+      stop();
+      // Browsers often block timer-opened tabs; if so, fall back to redirecting this tab.
+      const w = window.open(RICK, '_blank');
+      if (w) { w.opener = null; close(); } else window.location.href = RICK;
+    } }, [piccolo, left]);
   useEffect(() => stop, []);
 
   if (piccolo) return (
