@@ -153,50 +153,58 @@ export default function Login() {
 
   const title = { signin: 'Sign in', forgot: 'Reset your password', reset: 'Choose a new password' }[effective];
   const go = (m: Mode) => { setMode(m); setErr(''); setInfo(''); setFieldErr({}); };
+  const sub = { signin: 'Sign in to view your sales dashboard.', forgot: "Enter your email and we'll send you a reset link.", reset: 'Enter a new password for your account.' }[effective];
   return (
-    <div className="min-h-screen grid place-items-center bg-bg p-4">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col items-center gap-2 mb-6 text-center">
-          <div className="h-11 w-11 rounded-xl bg-primary text-on-primary grid place-items-center"><Boxes className="h-6 w-6" aria-hidden /></div>
-          <span className="text-xl font-semibold tracking-tight">Vanguard Commercial Distribution</span>
-          <span className="text-sm text-muted">Sales analytics &amp; data validation</span>
+    <div className="min-h-screen grid lg:grid-cols-2 bg-bg">
+      <aside className="hidden lg:flex flex-col justify-between bg-primary text-on-primary p-12">
+        <div className="flex items-center gap-3 font-semibold text-lg"><Boxes className="h-6 w-6" aria-hidden />Vanguard Commercial Distribution</div>
+        <div className="max-w-md">
+          <h2 className="text-3xl font-semibold leading-tight">Sales analytics and data validation in one place.</h2>
+          <p className="mt-4 opacity-80">Track performance across products, regions, accounts and vendors, and catch data problems before they reach a report.</p>
         </div>
-        <form onSubmit={submit} className="card p-6 space-y-4" noValidate>
-          <h1 className="text-lg font-semibold">{title}</h1>
-          {!isConfigured && <p className="text-sm text-danger" role="alert">Supabase is not configured. Copy .env.example to .env.local and set the URL and publishable key.</p>}
-          {effective !== 'reset' && (
-            <Field label="Email" htmlFor="email" error={fieldErr.email}>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-invalid={!!fieldErr.email} />
-            </Field>
-          )}
-          {effective !== 'forgot' && (
-            <Field label={effective === 'reset' ? 'New password' : 'Password'} htmlFor="pw" error={fieldErr.password}>
-              <div className="relative">
-                <Input id="pw" type={show ? 'text' : 'password'} className="pr-10" value={password} onChange={(e) => setPassword(e.target.value)}
-                       autoComplete={effective === 'signin' ? 'current-password' : 'new-password'} aria-invalid={!!fieldErr.password} />
-                <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}
-                        className="absolute right-2 top-2 text-muted hover:text-fg">{show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button>
+        <p className="text-sm opacity-70">&copy; {new Date().getFullYear()} Vanguard Commercial Distribution</p>
+      </aside>
+      <main className="flex items-center justify-center p-6">
+        <div className="w-full max-w-sm">
+          <div className="lg:hidden flex items-center gap-2 font-semibold mb-8"><div className="h-8 w-8 rounded-lg bg-primary text-on-primary grid place-items-center"><Boxes className="h-5 w-5" aria-hidden /></div>Vanguard Commercial Distribution</div>
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <p className="text-sm text-muted mt-1 mb-6">{sub}</p>
+          <form onSubmit={submit} className="space-y-4" noValidate>
+            {!isConfigured && <p className="text-sm text-danger" role="alert">Supabase is not configured. Copy .env.example to .env.local and set the URL and publishable key.</p>}
+            {effective !== 'reset' && (
+              <Field label="Email" htmlFor="email" error={fieldErr.email}>
+                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@company.com" aria-invalid={!!fieldErr.email} />
+              </Field>
+            )}
+            {effective !== 'forgot' && (
+              <Field label={effective === 'reset' ? 'New password' : 'Password'} htmlFor="pw" error={fieldErr.password}>
+                <div className="relative">
+                  <Input id="pw" type={show ? 'text' : 'password'} className="pr-10" value={password} onChange={(e) => setPassword(e.target.value)}
+                         autoComplete={effective === 'signin' ? 'current-password' : 'new-password'} aria-invalid={!!fieldErr.password} />
+                  <button type="button" onClick={() => setShow((x) => !x)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}
+                          className="absolute right-2 top-2 text-muted hover:text-fg">{show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button>
+                </div>
+              </Field>
+            )}
+            {err && <p className="text-sm text-danger" role="alert">{err}</p>}
+            {info && <p className="text-sm text-success" role="status">{info}</p>}
+            <Button type="submit" variant="primary" className="w-full" loading={busy} disabled={!isConfigured}>
+              {{ signin: 'Sign in', forgot: 'Send reset link', reset: 'Update password' }[effective]}
+            </Button>
+            {!recovering && (
+              <div className="text-sm text-center">
+                {effective === 'signin'
+                  ? <button type="button" className="text-primary hover:underline" onClick={() => go('forgot')}>Forgot password?</button>
+                  : <button type="button" className="text-primary hover:underline" onClick={() => go('signin')}>Back to sign in</button>}
               </div>
-            </Field>
-          )}
-          {err && <p className="text-sm text-danger" role="alert">{err}</p>}
-          {info && <p className="text-sm text-success" role="status">{info}</p>}
-          <Button type="submit" variant="primary" className="w-full" loading={busy} disabled={!isConfigured}>
-            {{ signin: 'Sign in', forgot: 'Send reset link', reset: 'Update password' }[effective]}
-          </Button>
-          {!recovering && (
-            <div className="text-sm">
-              {effective === 'signin'
-                ? <button type="button" className="text-primary hover:underline" onClick={() => go('forgot')}>Forgot password?</button>
-                : <button type="button" className="text-primary hover:underline" onClick={() => go('signin')}>Back to sign in</button>}
-            </div>
-          )}
-        </form>
-        <p className="text-sm text-center mt-4">New here? <button type="button" className="text-primary hover:underline" onClick={() => setJoke(true)}>Register</button></p>
-        <RegisterJoke open={joke} onClose={() => setJoke(false)} />
-        <p className="text-xs text-muted text-center mt-4">Access is limited to accounts created by the project owner in Supabase Auth.</p>
-        <KofiWidget />
-      </div>
+            )}
+          </form>
+          <p className="text-sm text-muted text-center mt-8">Don't have an account? <button type="button" className="text-primary hover:underline" onClick={() => setJoke(true)}>Register</button></p>
+          <RegisterJoke open={joke} onClose={() => setJoke(false)} />
+          <p className="text-xs text-muted text-center mt-3">Access is limited to accounts created by the project owner.</p>
+        </div>
+      </main>
+      <KofiWidget />
     </div>
   );
 }
