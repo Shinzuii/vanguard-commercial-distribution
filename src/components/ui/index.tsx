@@ -150,9 +150,9 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="presentation">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden />
+      <div className="modal-backdrop absolute inset-0 bg-black/50" onClick={onClose} aria-hidden />
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title}
-           className={clsx('relative card bg-elevated shadow-pop w-full max-h-[92vh] overflow-y-auto rounded-b-none sm:rounded-b-card', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
+           className={clsx('modal-panel relative card bg-elevated shadow-pop w-full max-h-[92vh] overflow-y-auto rounded-b-none sm:rounded-b-card', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-line sticky top-0 bg-elevated z-10">
           <h2 className="text-base font-semibold">{title}</h2>
           <button aria-label="Close dialog" onClick={onClose} className="text-muted hover:text-fg"><X className="h-5 w-5" /></button>

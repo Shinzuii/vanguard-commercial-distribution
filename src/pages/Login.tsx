@@ -44,7 +44,7 @@ function RegisterJoke({ open, onClose }: { open: boolean; onClose: () => void })
     <Modal open={open} onClose={close} title="Choose your plan" wide>
       <div className="grid sm:grid-cols-3 gap-3">
         {PLANS.map((p) => (
-          <div key={p.name} className="rounded-xl border border-line bg-surface p-4 flex flex-col">
+          <div key={p.name} className="plan-card rounded-xl border border-line bg-surface p-4 flex flex-col">
             <div className="font-semibold">{p.name}</div>
             <div className="text-xl font-bold my-1">{p.price}</div>
             <ul className="text-sm text-muted space-y-1 mb-3 flex-1 list-disc pl-4">{p.perks.map((x) => <li key={x}>{x}</li>)}</ul>
