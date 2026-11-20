@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { Boxes, Eye, EyeOff } from 'lucide-react';
 import { supabase, isConfigured } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button, Field, Input } from '@/components/ui';
+import { Button, Field, Input, Modal } from '@/components/ui';
 
 let kofiLoaded = false;
 
@@ -30,6 +30,33 @@ function KofiWidget() {
   return <div ref={box} className="fixed bottom-4 right-4 z-10" />;
 }
 
+const PLANS = [
+  { name: 'Pro', price: '$9.99/mo', perks: ['Read the dashboard', 'Look at charts', 'Blink twice'], quip: 'Pro: you have the power to scroll.' },
+  { name: 'Pro Max', price: '$19.99/mo', perks: ['Everything in Pro', 'Click the same chart harder', 'Priority staring'], quip: 'Pro Max: bigger, but still just a student project.' },
+  { name: 'Ultra', price: '$49.99/mo', perks: ['Everything in Pro Max', 'Dark mode AND light mode', 'A warm feeling of exclusivity'], quip: 'Ultra: includes absolutely nothing extra.' },
+];
+
+/** A joke "register" popup. It never creates accounts or collects any details. */
+function RegisterJoke({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [msg, setMsg] = useState('');
+  const close = () => { setMsg(''); onClose(); };
+  return (
+    <Modal open={open} onClose={close} title="Choose your plan" wide>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {PLANS.map((p) => (
+          <div key={p.name} className="rounded-xl border border-line bg-surface p-4 flex flex-col">
+            <div className="font-semibold">{p.name}</div>
+            <div className="text-xl font-bold my-1">{p.price}</div>
+            <ul className="text-sm text-muted space-y-1 mb-3 flex-1 list-disc pl-4">{p.perks.map((x) => <li key={x}>{x}</li>)}</ul>
+            <Button variant="primary" size="sm" onClick={() => setMsg(p.quip + ' Just kidding: nothing is charged, and accounts are created by the owner.')}>Subscribe</Button>
+          </div>
+        ))}
+      </div>
+      <p className="text-sm text-center mt-4 min-h-[20px]" role="status">{msg || 'Totally serious pricing. Totally not a joke.'}</p>
+    </Modal>
+  );
+}
+
 type Mode = 'signin' | 'forgot' | 'reset';
 
 function authMessage(e: unknown): string {
@@ -47,6 +74,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
+  const [joke, setJoke] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [info, setInfo] = useState('');
@@ -122,6 +150,8 @@ export default function Login() {
             </div>
           )}
         </form>
+        <p className="text-sm text-center mt-4">New here? <button type="button" className="text-primary hover:underline" onClick={() => setJoke(true)}>Register</button></p>
+        <RegisterJoke open={joke} onClose={() => setJoke(false)} />
         <p className="text-xs text-muted text-center mt-4">Access is limited to accounts created by the project owner in Supabase Auth.</p>
         <KofiWidget />
       </div>
