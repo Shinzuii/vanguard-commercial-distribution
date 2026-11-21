@@ -136,6 +136,7 @@ language sql stable security invoker set search_path = public as $$
     left join (select time_key, count(*) n from bi_anomalies(p_from, p_to) group by 1) a on a.time_key = td.time_key
    where td.time_key between p_from and p_to
    group by td.time_key, td.month_year, td.month_name
+   order by td.time_key
 $$;
 
 -- ---------- breakdown by any dimension ----------

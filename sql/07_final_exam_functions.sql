@@ -122,6 +122,7 @@ language sql stable security invoker set search_path = public as $$
          count(d.sales_id), coalesce(sum(d.gross_sales), 0)
     from time_dimension td left join bi_scenario_detail(p_id) d on d.month_year = td.month_year
    group by td.time_key, td.month_year
+   order by td.time_key
 $$;
 
 do $$
