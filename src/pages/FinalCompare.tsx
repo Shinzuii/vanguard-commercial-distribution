@@ -55,7 +55,7 @@ export default function FinalCompare() {
             </Section>
             <Section title="Monthly gross trend" description="Rows matching the scenario, by month">
               <div style={{ height: 300 }} className="overflow-x-clip" role="img" aria-label="Monthly gross, midterm vs final">
-                <ResponsiveContainer><LineChart data={m.data ?? []} margin={{ left: 0, right: 8 }}><CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <ResponsiveContainer><LineChart data={[...(m.data ?? [])].sort((a, b) => a.time_key - b.time_key)} margin={{ left: 0, right: 8 }}><CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="month_year" {...AXIS} interval="preserveStartEnd" /><YAxis {...AXIS} tickFormatter={(v) => moneyCompact(v)} width={56} />
                   <Tooltip {...tooltipStyle} formatter={(v: number) => money(v, true)} /><Legend />
                   <Line type="monotone" dataKey="base_gross" name="Midterm" stroke={C(2)} dot={false} strokeWidth={2} /><Line type="monotone" dataKey="final_gross" name="Final" stroke={C(1)} dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer>

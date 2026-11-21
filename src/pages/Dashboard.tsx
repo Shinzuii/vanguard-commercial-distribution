@@ -114,7 +114,7 @@ export default function Dashboard() {
           <ChartPanel<Monthly[]> title="Monthly sales trend" description="Net and gross sales by month" fn="bi_monthly" args={args} height={300}
             summary={(r) => `${r.length} months`}>
             {(rows) => (
-              <ResponsiveContainer><LineChart data={rows.map((r) => ({ ...r, m: monthLabel(r) }))} margin={{ left: 4, right: 12, top: 8 }}>
+              <ResponsiveContainer><LineChart data={[...rows].sort((a, b) => a.time_key - b.time_key).map((r) => ({ ...r, m: monthLabel(r) }))} margin={{ left: 4, right: 12, top: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="m" {...AXIS} interval="preserveStartEnd" minTickGap={24} /><YAxis {...AXIS} tickFormatter={(v) => moneyCompact(v)} width={56} />
                 <Tooltip {...tooltipStyle} formatter={(v: number, n: string) => [money(v, true), n]} /><Legend iconType="plainline" wrapperStyle={{ fontSize: 12, paddingTop: 4 }} />
@@ -125,7 +125,7 @@ export default function Dashboard() {
         </div>
         <ChartPanel<Monthly[]> title="Flagged records by month" description="Anomaly rule hits per month" fn="bi_monthly" args={args} height={300}>
           {(rows) => (
-            <ResponsiveContainer><BarChart data={rows.map((r) => ({ ...r, m: monthLabel(r) }))} margin={{ left: -12, right: 8, top: 8 }}>
+            <ResponsiveContainer><BarChart data={[...rows].sort((a, b) => a.time_key - b.time_key).map((r) => ({ ...r, m: monthLabel(r) }))} margin={{ left: -12, right: 8, top: 8 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="m" {...AXIS} interval="preserveStartEnd" minTickGap={24} /><YAxis {...AXIS} allowDecimals={false} />
               <Tooltip {...tooltipStyle} /><Bar dataKey="anomalies" name="Flagged" fill={C(5)} radius={[3, 3, 0, 0]} maxBarSize={14} />
             </BarChart></ResponsiveContainer>)}
