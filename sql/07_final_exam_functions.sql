@@ -1,6 +1,6 @@
 -- Final-exam analysis helpers. Read-only: SECURITY INVOKER, SELECT only, authenticated only.
 -- No tables, columns, constraints, indexes or rows are changed. Rollback: sql/05_bi_functions_rollback.sql.
--- "Midterm baseline" = the 1,000 rows with sales_id <= 1000 (sales_id is not ordered by time, so this is an unbiased sample).
+-- "Midterm baseline" = the 1,000 rows with sales_id <= 1000. They reproduce the midterm report results, but their level differs from the rest (higher average net sale and discount rate), so they are not a random sample.
 
 -- Scores every sales line with four statistical outlier detectors.
 create or replace function public.bi_mining_scored()
