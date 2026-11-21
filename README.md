@@ -107,7 +107,7 @@ Defined in `sql/02_scenarios.sql` and mirrored by `bi_scenario_detail`.
 | 3 | North America – Central, September (all years), running total | 142 | $412,323.69 | $468,320.89 |
 | 4 | Pacific Rim Trade supplying Office Furniture, ranked | 217 | $591,775.83 | $664,752.78 |
 
-Note: the sample screenshots in the original midterm report do not match this database (scenario 2 shows 1 row there and 10 here). Retake screenshots from this database, or reload the sample data, before submitting.
+The midterm report's screenshots were taken on about 1,000 rows. The first 1,000 rows by `sales_id` reproduce them (scenario 2: 1 row, net $2,327.56, gross $2,678.13; scenario 3: the same six sales lines), while the full 16,000-row warehouse gives the larger results above.
 
 ## Final examination work
 
@@ -115,8 +115,8 @@ Note: the sample screenshots in the original midterm report do not match this da
 - **Data Mining** (`/mining`) applies anomaly detection to every sales line and reports evaluation metrics.
 
 Disclosures:
-- No rows were inserted for the final, so the warehouse still has 16,000 fact rows.
-- The original midterm snapshot is not stored. The midterm side of the comparison is the sample described above, which covers all 36 months and every account, product, region and vendor.
+- No rows were inserted for the final. The warehouse already holds 16,000 fact rows, above the 6,000-row target.
+- The original midterm snapshot is not stored. The midterm side of the comparison is the first 1,000 rows by `sales_id`, which reproduce the midterm results for scenarios 2 and 3 exactly and cover all 36 months and every account, product, region and vendor.
 - Results are computed live by the database functions listed below.
 
 ## Anomaly detection
