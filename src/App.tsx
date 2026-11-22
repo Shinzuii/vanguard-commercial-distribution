@@ -17,6 +17,7 @@ const AccountDetail = lazy(() => import('@/pages/AccountDetail'));
 const FinalCompare = lazy(() => import('@/pages/FinalCompare'));
 const Mining = lazy(() => import('@/pages/Mining'));
 const Dimensions = lazy(() => import('@/pages/Dimensions'));
+const Play = lazy(() => import('@/pages/Play'));
 
 /** Protected routes: no session (or a password-recovery session) means back to the login page. */
 function Guard() {
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="final" element={<FinalCompare />} />
           <Route path="mining" element={<Mining />} />
           <Route path="dimensions" element={<Dimensions />} />
+          <Route path="play" element={<Play />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { BookOpenCheck, Boxes, ChevronDown, GitCompareArrows, Grid3x3, Percent, LayoutDashboard, ListOrdered, LogOut, Menu, UserPen, Moon, PanelLeftClose, PanelLeftOpen, Shapes, ShieldAlert, Sun, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -45,6 +45,14 @@ export function AppLayout() {
   const [confirm, setConfirm] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const loc = useLocation();
+  const navigate = useNavigate();
+  const taps = useRef<number[]>([]);
+  /** Easter egg: five quick clicks on the logo open the hidden game. */
+  const logoTap = () => {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((t) => now - t < 2500), now];
+    if (taps.current.length >= 5) { taps.current = []; navigate('/play'); }
+  };
   const { range, label, ready } = useDateRange();
   const usesPeriod = ['/', '/anomalies', '/transactions', '/discounts', '/explore'].includes(loc.pathname) || loc.pathname.startsWith('/accounts');
 
@@ -68,7 +76,7 @@ export function AppLayout() {
   );
   const brand = (slim: boolean) => (
     <div className={clsx('flex items-center gap-2 h-14 border-b border-line', slim ? 'justify-center' : 'px-4')}>
-      <div className="h-7 w-7 rounded-md bg-primary text-on-primary grid place-items-center shrink-0"><Boxes className="h-4 w-4" aria-hidden /></div>
+      <div onClick={logoTap} className="h-7 w-7 rounded-md bg-primary text-on-primary grid place-items-center shrink-0 select-none"><Boxes className="h-4 w-4" aria-hidden /></div>
       {!slim && <span className="font-semibold tracking-tight leading-tight text-sm">Vanguard<br /><span className="text-muted font-normal text-xs">Commercial Distribution</span></span>}
     </div>
   );
