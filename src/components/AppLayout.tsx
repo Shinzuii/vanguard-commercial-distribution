@@ -47,6 +47,19 @@ export function AppLayout() {
   const loc = useLocation();
   const navigate = useNavigate();
   const taps = useRef<number[]>([]);
+  /** Easter egg 2: typing the word "match" anywhere (outside a text field) opens the memory game. */
+  useEffect(() => {
+    let buf = '';
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.length !== 1) return;
+      buf = (buf + e.key.toLowerCase()).slice(-5);
+      if (buf === 'match') { buf = ''; navigate('/match'); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navigate]);
   /** Easter egg: five quick clicks on the logo open the hidden game. */
   const logoTap = () => {
     const now = Date.now();
