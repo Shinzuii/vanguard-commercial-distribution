@@ -14,3 +14,6 @@ drop function if exists public.bi_mining_groups();
 drop function if exists public.bi_mining_metrics();
 drop function if exists public.bi_mining_flags();
 drop function if exists public.bi_mining_scored();
+
+-- Security hardening (migration revoke_write_grants_from_authenticated): the app only reads, so signed-in users
+-- keep SELECT only on the star tables. Nothing to roll back here; re-grant manually only if writes are ever needed.
