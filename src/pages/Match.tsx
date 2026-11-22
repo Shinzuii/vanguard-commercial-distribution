@@ -81,7 +81,7 @@ export default function Match() {
   return (
     <>
       <PageHeader title="Memory Match" description="You found the second hidden game. Find all 8 matching pairs." />
-      <Section>
+      <Section className="max-w-md mx-auto">
         <div className="max-w-md mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm mb-3 tabular-nums">
             <span>Moves <strong>{moves}</strong></span>

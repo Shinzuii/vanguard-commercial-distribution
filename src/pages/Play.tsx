@@ -94,7 +94,7 @@ export default function Play() {
   return (
     <>
       <PageHeader title="Sales Whack-a-Mole" description="You found the hidden game. Click only the products that belong to the target group." />
-      <Section>
+      <Section className="max-w-md mx-auto">
        <div className="max-w-md mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm mb-3 tabular-nums">
           <span>Score <strong>{score}</strong>{combo > 1 && <span className="text-primary ml-2">x{combo} combo</span>}</span>
