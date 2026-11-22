@@ -129,7 +129,8 @@ export default function Login() {
     e.preventDefault();
     setErr(''); setInfo('');
     const fe: { email?: string; password?: string } = {};
-    if (effective !== 'reset' && !/^\S+@\S+\.\S+$/.test(email.trim())) fe.email = 'Enter a valid email address.';
+    if (effective === 'signin') { if (!email.trim() || /\s/.test(email.trim())) fe.email = 'Enter your email or username.'; }
+    else if (!/^\S+@\S+\.\S+$/.test(email.trim())) fe.email = 'Enter a valid email address.';
     if (effective === 'signin' && !password) fe.password = 'Enter your password.';
     if (effective === 'reset' && password.length < 8) fe.password = 'Use at least 8 characters.';
     setFieldErr(fe);
@@ -137,7 +138,7 @@ export default function Login() {
     setBusy(true);
     try {
       if (effective === 'signin') {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim().includes('@') ? email.trim() : `${email.trim().toLowerCase()}@vanguard.app`, password });
         if (error) throw error;
       } else if (effective === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + '/login' });
@@ -172,8 +173,8 @@ export default function Login() {
           <form onSubmit={submit} className="space-y-4" noValidate>
             {!isConfigured && <p className="text-sm text-danger" role="alert">Supabase is not configured. Copy .env.example to .env.local and set the URL and publishable key.</p>}
             {effective !== 'reset' && (
-              <Field label="Email" htmlFor="email" error={fieldErr.email}>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@company.com" aria-invalid={!!fieldErr.email} />
+              <Field label={effective === 'signin' ? 'Email or username' : 'Email'} htmlFor="email" error={fieldErr.email}>
+                <Input id="email" type={effective === 'signin' ? 'text' : 'email'} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@company.com" aria-invalid={!!fieldErr.email} />
               </Field>
             )}
             {effective !== 'forgot' && (
