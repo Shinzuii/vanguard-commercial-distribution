@@ -1,110 +1,130 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader, Section } from '@/components/ui';
+import { supabase } from '@/lib/supabase';
 
-const W = 720, H = 200, GROUND = 160;
-const GRAVITY = 0.7, JUMP = -12.5;
-const KEY = 'vcd-runner-best';
+const KEY = 'vcd-whack-best';
+const ROUND_S = 45, LIVES = 3, TARGET_EVERY_S = 12, HOLES = 9;
 
-type Obstacle = { x: number; w: number; h: number };
+type Product = { name: string; group: string };
+type Mole = { id: number; p: Product; until: number } | null;
 
-function readBest(): number {
-  try { return Number(localStorage.getItem(KEY)) || 0; } catch { return 0; }
-}
+const FALLBACK: Product[] = [
+  { name: 'USB-C Multiport Hub', group: 'Electronics' }, { name: '4K Monitor 27-inch', group: 'Electronics' },
+  { name: 'Ergonomic Executive Chair', group: 'Office Furniture' }, { name: 'Mesh Task Chair', group: 'Office Furniture' },
+  { name: 'Rackmount Switch 24-Port', group: 'IT Infrastructure' }, { name: 'Enterprise Wi-Fi AP', group: 'IT Infrastructure' },
+  { name: 'Air Purifier HEPA', group: 'Breakroom & Facility' }, { name: 'First Aid Kit Enterprise', group: 'Breakroom & Facility' },
+  { name: 'Document Scanner', group: 'Office Supplies' }, { name: 'Paper Shredder Cross-Cut', group: 'Office Supplies' },
+];
 
-/** Hidden easter egg: a tiny endless runner. Local high score only (browser storage), no database writes. */
+const readBest = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch { return 0; } };
+const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+const clean = (s: string) => s.replace(/\s*\(Model-\d+\)\s*$/i, '');
+
+/** Hidden easter egg: Sales Whack-a-Mole. Products come from product_dimension (read-only); best score stays in this browser. */
 export default function Play() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [best, setBest] = useState(readBest);
-  const [status, setStatus] = useState<'idle' | 'running' | 'over'>('idle');
+  const [products, setProducts] = useState<Product[]>(FALLBACK);
+  const [phase, setPhase] = useState<'idle' | 'playing' | 'over'>('idle');
+  const [holes, setHoles] = useState<Mole[]>(Array(HOLES).fill(null));
   const [score, setScore] = useState(0);
-  const g = useRef({ y: GROUND, vy: 0, obs: [] as Obstacle[], speed: 6, dist: 0, next: 60, status: 'idle' as 'idle' | 'running' | 'over', best: readBest() });
-  const raf = useRef(0);
-
-  const jump = useCallback(() => {
-    const s = g.current;
-    if (s.status === 'idle' || s.status === 'over') {
-      Object.assign(s, { y: GROUND, vy: 0, obs: [], speed: 6, dist: 0, next: 60, status: 'running' });
-      setStatus('running'); setScore(0);
-    } else if (s.y >= GROUND) s.vy = JUMP;
-  }, []);
+  const [lives, setLives] = useState(LIVES);
+  const [combo, setCombo] = useState(0);
+  const [left, setLeft] = useState(ROUND_S);
+  const [target, setTarget] = useState('');
+  const [best, setBest] = useState(readBest);
+  const [flash, setFlash] = useState<{ i: number; ok: boolean } | null>(null);
+  const g = useRef({ start: 0, id: 0, seg: 0, target: '', score: 0, lives: LIVES, combo: 0, phase: 'idle' as 'idle' | 'playing' | 'over' });
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [jump]);
+    supabase.from('product_dimension').select('prod_desc,prod_grp_desc').then(({ data }) => {
+      if (data && data.length >= 10) setProducts(data.map((r) => ({ name: clean(String(r.prod_desc)), group: String(r.prod_grp_desc) })));
+    });
+  }, []);
+
+  const groups = [...new Set(products.map((p) => p.group))];
+
+  const finish = useCallback(() => {
+    g.current.phase = 'over'; setPhase('over'); setHoles(Array(HOLES).fill(null));
+    if (g.current.score > readBest()) { try { localStorage.setItem(KEY, String(g.current.score)); } catch { /* ignore */ } setBest(g.current.score); }
+  }, []);
+
+  const start = useCallback(() => {
+    const t = pick(groups);
+    Object.assign(g.current, { start: Date.now(), seg: 0, target: t, score: 0, lives: LIVES, combo: 0, phase: 'playing' });
+    setTarget(t); setScore(0); setLives(LIVES); setCombo(0); setLeft(ROUND_S); setHoles(Array(HOLES).fill(null)); setPhase('playing');
+  }, [groups]);
 
   useEffect(() => {
-    const cv = canvas.current; if (!cv) return;
-    const ctx = cv.getContext('2d'); if (!ctx) return;
-    const dpr = window.devicePixelRatio || 1;
-    cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
-    const css = getComputedStyle(cv);
-    const fg = css.color;
-    const accent = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
-    const primary = accent ? (accent.startsWith('#') || accent.startsWith('rgb') ? accent : `rgb(${accent})`) : '#6D42F0';
+    if (phase !== 'playing') return;
+    const iv = setInterval(() => {
+      const s = g.current, now = Date.now(), el = (now - s.start) / 1000;
+      if (el >= ROUND_S) { finish(); return; }
+      setLeft(Math.max(0, Math.ceil(ROUND_S - el)));
+      const seg = Math.floor(el / TARGET_EVERY_S);
+      if (seg !== s.seg) { s.seg = seg; s.target = pick(groups.filter((x) => x !== s.target)); setTarget(s.target); }
+      const life = Math.max(750, 1700 - el * 20);   // moles hide faster as the round goes on
+      const chance = Math.min(0.6, 0.25 + el / 120);
+      setHoles((hs) => {
+        const next = hs.map((m) => (m && m.until > now ? m : null));
+        if (Math.random() < chance) {
+          const free = next.map((m, i) => (m ? -1 : i)).filter((i) => i >= 0);
+          if (free.length) {
+            const wantTarget = Math.random() < 0.45;
+            const pool = products.filter((p) => (p.group === s.target) === wantTarget);
+            next[pick(free)] = { id: ++s.id, p: pick(pool.length ? pool : products), until: now + life };
+          }
+        }
+        return next;
+      });
+    }, 150);
+    return () => clearInterval(iv);
+  }, [phase, groups, products, finish]);
 
-    const frame = () => {
-      const s = g.current;
-      if (s.status === 'running') {
-        s.vy += GRAVITY; s.y = Math.min(GROUND, s.y + s.vy); if (s.y >= GROUND) s.vy = 0;
-        s.dist += s.speed; s.speed = Math.min(14, 6 + s.dist / 2500);
-        s.next -= s.speed;
-        if (s.next <= 0) {
-          const h = 24 + Math.random() * 26;
-          s.obs.push({ x: W + 10, w: 14 + Math.random() * 16, h });
-          s.next = 260 + Math.random() * 260 + s.speed * 12;
-        }
-        s.obs.forEach((o) => { o.x -= s.speed; });
-        s.obs = s.obs.filter((o) => o.x + o.w > -10);
-        // collision: player box 28x28 at x=60
-        const px = 60, pw = 28, py = s.y - 28;
-        if (s.obs.some((o) => px + pw - 4 > o.x && px + 4 < o.x + o.w && py + 28 - 2 > GROUND - o.h)) {
-          s.status = 'over'; setStatus('over');
-          const final = Math.floor(s.dist / 10);
-          if (final > s.best) { s.best = final; setBest(final); try { localStorage.setItem(KEY, String(final)); } catch { /* ignore */ } }
-        }
-        setScore(Math.floor(s.dist / 10));
-      }
-      ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = fg; ctx.globalAlpha = 0.35; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, GROUND + 1); ctx.lineTo(W, GROUND + 1); ctx.stroke(); ctx.globalAlpha = 1;
-      ctx.fillStyle = fg; ctx.globalAlpha = 0.8;
-      s.obs.forEach((o) => ctx.fillRect(o.x, GROUND - o.h, o.w, o.h));
-      ctx.globalAlpha = 1;
-      // player: rounded box with an eye
-      ctx.fillStyle = primary;
-      ctx.beginPath(); ctx.roundRect(60, s.y - 28, 28, 28, 6); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.fillRect(78, s.y - 21, 5, 5);
-      raf.current = requestAnimationFrame(frame);
-    };
-    raf.current = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf.current);
-  }, []);
+  const whack = (i: number) => {
+    const s = g.current, m = holes[i];
+    if (s.phase !== 'playing' || !m) return;
+    const ok = m.p.group === s.target;
+    if (ok) { s.combo += 1; s.score += 10 + Math.min(s.combo - 1, 10) * 2; }
+    else { s.combo = 0; s.lives -= 1; }
+    setScore(s.score); setCombo(s.combo); setLives(s.lives);
+    setFlash({ i, ok }); setTimeout(() => setFlash(null), 220);
+    setHoles((hs) => hs.map((h, k) => (k === i ? null : h)));
+    if (s.lives <= 0) finish();
+  };
 
   return (
     <>
-      <PageHeader title="Take a break" description="You found the hidden game. Press Space, the up arrow, or tap the track to jump." />
+      <PageHeader title="Sales Whack-a-Mole" description="You found the hidden game. Click only the products that belong to the target group." />
       <Section>
-        <div className="flex items-center justify-between text-sm mb-2 tabular-nums">
-          <span>Score <strong>{score}</strong></span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm mb-3 tabular-nums">
+          <span>Score <strong>{score}</strong>{combo > 1 && <span className="text-primary ml-2">x{combo} combo</span>}</span>
+          <span aria-label={`${lives} lives left`}>{'❤'.repeat(Math.max(lives, 0))}{'♡'.repeat(LIVES - Math.max(lives, 0))}</span>
+          <span>{phase === 'playing' ? `${left}s` : `${ROUND_S}s round`}</span>
           <span className="text-muted">Best {best}</span>
         </div>
-        <canvas
-          ref={canvas}
-          onPointerDown={jump}
-          role="img"
-          aria-label="Endless runner game. Press space to jump over obstacles."
-          className="w-full rounded-ctl border border-line bg-surface touch-none select-none text-fg"
-          style={{ aspectRatio: `${W} / ${H}`, maxWidth: W }}
-        />
-        <p className="text-xs text-muted mt-3">
-          {status === 'idle' && 'Press Space to start.'}
-          {status === 'running' && 'Jump over the blocks. It speeds up the longer you survive.'}
-          {status === 'over' && 'Game over. Press Space or tap to try again.'}
-        </p>
+
+        <div className="rounded-ctl border border-line bg-surface p-3 sm:p-4 max-w-md">
+          <p className="text-center text-sm mb-3 min-h-[1.5rem]">
+            {phase === 'playing' ? <>Whack: <strong className="text-primary">{target}</strong></> : phase === 'over' ? <strong>Game over, final score {score}</strong> : 'Ready?'}
+          </p>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            {holes.map((m, i) => (
+              <button key={i} type="button" onPointerDown={() => whack(i)} disabled={phase !== 'playing'}
+                aria-label={m ? `${m.p.name}, ${m.p.group}` : 'Empty hole'}
+                className={`h-20 sm:h-24 rounded-ctl border text-xs font-medium px-1 leading-tight transition-transform duration-100 select-none touch-manipulation
+                  ${m ? 'bg-primary text-on-primary border-primary scale-100' : 'bg-bg border-line text-muted scale-95'}
+                  ${flash?.i === i ? (flash.ok ? 'ring-2 ring-green-500' : 'ring-2 ring-red-500') : ''}`}>
+                {m ? m.p.name : ''}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 text-center">
+            <button type="button" onClick={start}
+              className="rounded-ctl bg-primary text-on-primary px-4 py-2 text-sm font-medium hover:bg-primary-hover">
+              {phase === 'playing' ? 'Restart' : phase === 'over' ? 'Play again' : 'Start'}
+            </button>
+          </div>
+        </div>
+        <p className="text-xs text-muted mt-3">Each correct hit scores 10 plus a combo bonus. A wrong hit costs a life. The target group changes every {TARGET_EVERY_S} seconds and the moles get faster.</p>
       </Section>
     </>
   );
