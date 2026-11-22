@@ -1,53 +1,47 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BarChart3, Building2, Globe2, Package, Percent, ShieldAlert, Truck, Wallet, type LucideIcon } from 'lucide-react';
 import { PageHeader, Section } from '@/components/ui';
-import { supabase } from '@/lib/supabase';
 
 const KEY = 'vcd-match-best';
-const PAIRS = 8;
+const PEEK_MS = 2500;
 
-type Pair = { id: number; name: string; code: string };
-type Card = { uid: number; pair: number; label: string; kind: 'name' | 'code' };
+const SYMBOLS: { id: number; label: string; Icon: LucideIcon }[] = [
+  { id: 0, label: 'Shipping', Icon: Truck },
+  { id: 1, label: 'Stock', Icon: Package },
+  { id: 2, label: 'Sales', Icon: BarChart3 },
+  { id: 3, label: 'Revenue', Icon: Wallet },
+  { id: 4, label: 'Accounts', Icon: Building2 },
+  { id: 5, label: 'Regions', Icon: Globe2 },
+  { id: 6, label: 'Anomalies', Icon: ShieldAlert },
+  { id: 7, label: 'Discounts', Icon: Percent },
+];
+const PAIRS = SYMBOLS.length;
 
-const FALLBACK: Pair[] = [
-  ['Global Logistics Corp', 'VND-501'], ['TechSupply Direct', 'VND-502'], ['Premier Freight Services', 'VND-503'],
-  ['Industrial Components Inc', 'VND-504'], ['Universal Office Wholesalers', 'VND-505'], ['Apex Electronics Supply', 'VND-506'],
-  ['Metro Distribution Hub', 'VND-507'], ['National Hardware Depot', 'VND-508'], ['Elite IT Hardware Distributors', 'VND-509'],
-].map(([name, code], id) => ({ id, name, code }));
+type Card = { uid: number; sym: number };
 
 const readBest = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch { return 0; } };
 const shuffle = <T,>(a: T[]) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const deal = (): Card[] => shuffle(SYMBOLS.flatMap((s) => [{ uid: s.id * 2, sym: s.id }, { uid: s.id * 2 + 1, sym: s.id }]));
 
-function deal(source: Pair[]): Card[] {
-  const chosen = shuffle(source).slice(0, PAIRS);
-  return shuffle(chosen.flatMap((p, n) => [
-    { uid: n * 2, pair: p.id, label: p.name, kind: 'name' as const },
-    { uid: n * 2 + 1, pair: p.id, label: p.code, kind: 'code' as const },
-  ]));
-}
-
-/** Hidden easter egg: Vendor Memory Match. Match each vendor with its code. Vendors are read from vendor_dimension; best score stays in this browser. */
+/** Hidden easter egg: classic Memory Match with dashboard-themed icons. Best score stays in this browser. */
 export default function Match() {
-  const [vendors, setVendors] = useState<Pair[]>(FALLBACK);
-  const [cards, setCards] = useState<Card[]>(() => deal(FALLBACK));
+  const [cards, setCards] = useState<Card[]>(deal);
   const [open, setOpen] = useState<number[]>([]);
   const [done, setDone] = useState<Set<number>>(new Set());
   const [moves, setMoves] = useState(0);
   const [secs, setSecs] = useState(0);
   const [best, setBest] = useState(readBest);
+  const [peek, setPeek] = useState(true);
   const started = useRef(false);
   const lock = useRef(false);
   const won = done.size === PAIRS;
 
+  // Show every card for a moment at the start of each game so the player can look first.
   useEffect(() => {
-    supabase.from('vendor_dimension').select('vend_key,vendor_desc').then(({ data }) => {
-      if (!data) return;
-      const parsed = data.map((r) => {
-        const m = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(String(r.vendor_desc));
-        return m ? { id: Number(r.vend_key), name: m[1], code: m[2] } : null;
-      }).filter((x): x is Pair => x !== null);
-      if (parsed.length >= PAIRS) { setVendors(parsed); if (!started.current) setCards(deal(parsed)); }
-    });
-  }, []);
+    if (!peek) return;
+    const t = setTimeout(() => setPeek(false), PEEK_MS);
+    return () => clearTimeout(t);
+  }, [peek]);
 
   useEffect(() => {
     if (!started.current || won) return;
@@ -62,27 +56,31 @@ export default function Match() {
 
   const reset = useCallback(() => {
     started.current = false; lock.current = false;
-    setCards(deal(vendors)); setOpen([]); setDone(new Set()); setMoves(0); setSecs(0);
-  }, [vendors]);
+    setCards(deal()); setOpen([]); setDone(new Set()); setMoves(0); setSecs(0); setPeek(true);
+  }, []);
 
   const flip = (uid: number) => {
-    if (lock.current || open.includes(uid)) return;
+    if (peek || lock.current || open.includes(uid)) return;
     const c = cards.find((x) => x.uid === uid)!;
-    if (done.has(c.pair)) return;
+    if (done.has(c.sym)) return;
     started.current = true;
     const next = [...open, uid];
     setOpen(next);
     if (next.length === 2) {
       setMoves((m) => m + 1);
       const [a, b] = next.map((u) => cards.find((x) => x.uid === u)!);
-      if (a.pair === b.pair) { setDone((d) => new Set(d).add(a.pair)); setOpen([]); }
-      else { lock.current = true; setTimeout(() => { setOpen([]); lock.current = false; }, 850); }
+      if (a.sym === b.sym) { setDone((d) => new Set(d).add(a.sym)); setOpen([]); }
+      else { lock.current = true; setTimeout(() => { setOpen([]); lock.current = false; }, 800); }
     }
   };
 
+  const message = won ? `You did it in ${moves} moves and ${secs} seconds!`
+    : peek ? 'Memorize the cards...'
+    : 'Tap two cards to find a matching pair';
+
   return (
     <>
-      <PageHeader title="Vendor Memory Match" description="You found the second hidden game. Flip two cards to match each vendor with its code." />
+      <PageHeader title="Memory Match" description="You found the second hidden game. Find all 8 matching pairs." />
       <Section>
         <div className="max-w-md mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm mb-3 tabular-nums">
@@ -92,17 +90,19 @@ export default function Match() {
             <span className="text-muted">Best {best ? `${best} moves` : '-'}</span>
           </div>
           <div className="rounded-ctl border border-line bg-bg p-3 sm:p-4">
-            <p className="text-center text-sm mb-3 min-h-[1.5rem]">{won ? <strong>Cleared in {moves} moves and {secs}s</strong> : 'Match each vendor name with its code'}</p>
+            <p className="text-center text-sm mb-3 min-h-[1.5rem]" aria-live="polite">{won ? <strong>{message}</strong> : message}</p>
             <div className="grid grid-cols-4 gap-2 sm:gap-3">
               {cards.map((c) => {
-                const face = open.includes(c.uid) || done.has(c.pair);
+                const sym = SYMBOLS[c.sym];
+                const face = peek || open.includes(c.uid) || done.has(c.sym);
                 return (
-                  <button key={c.uid} type="button" onClick={() => flip(c.uid)} disabled={done.has(c.pair)}
-                    aria-label={face ? c.label : 'Hidden card'}
-                    className={`h-20 sm:h-24 rounded-ctl border px-1 text-[11px] sm:text-xs font-medium leading-tight select-none touch-manipulation transition-colors duration-200
-                      ${done.has(c.pair) ? 'bg-primary-soft text-primary border-primary/40' : face ? 'bg-surface text-fg border-primary' : 'bg-primary text-on-primary border-primary hover:bg-primary-hover'}
-                      ${c.kind === 'code' && face ? 'tabular-nums tracking-wide' : ''}`}>
-                    {face ? c.label : '?'}
+                  <button key={c.uid} type="button" onClick={() => flip(c.uid)} disabled={done.has(c.sym)}
+                    aria-label={face ? sym.label : 'Hidden card'}
+                    className={`h-20 sm:h-24 rounded-ctl border flex flex-col items-center justify-center gap-1 select-none touch-manipulation transition-colors duration-200
+                      ${done.has(c.sym) ? 'bg-primary-soft text-primary border-primary/40' : face ? 'bg-surface text-primary border-primary' : 'bg-primary text-on-primary border-primary hover:bg-primary-hover'}`}>
+                    {face
+                      ? <><sym.Icon className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden /><span className="text-[10px] sm:text-[11px] font-medium text-fg">{sym.label}</span></>
+                      : <span className="text-xl font-semibold" aria-hidden>?</span>}
                   </button>
                 );
               })}
