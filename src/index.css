@@ -141,3 +141,40 @@
 .pic-img { animation: pic-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
 .pic-text { animation: pic-rise 0.45s ease-out 0.4s both; }
 .pic-sub { animation: pic-rise 0.45s ease-out 0.6s both; }
+
+/* Login: the warehouse's front door. A live star-schema diagram on a committed
+   violet panel; the form stays quiet and familiar. */
+.login-canvas {
+  background-color: #0b0619;
+  background-image:
+    radial-gradient(78% 58% at 12% 6%, rgb(109 66 240 / 0.38), transparent 64%),
+    radial-gradient(62% 54% at 96% 98%, rgb(59 29 134 / 0.22), transparent 62%),
+    linear-gradient(158deg, #160c38 0%, #0c071e 54%, #080510 100%);
+}
+.login-grid {
+  background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(120% 100% at 28% 18%, #000 18%, transparent 76%);
+  mask-image: radial-gradient(120% 100% at 28% 18%, #000 18%, transparent 76%);
+}
+.login-form-panel {
+  background-image: radial-gradient(58% 42% at 100% 0%, rgb(var(--primary) / 0.06), transparent 72%);
+}
+/* Shorter laptops: keep the whole lockup, footer included, inside the viewport. */
+@media (min-width: 1024px) and (max-height: 880px) {
+  .login-canvas.login-canvas { padding-top: 2rem; padding-bottom: 2rem; }
+  .login-canvas .login-center { padding-top: 0; padding-bottom: 0; }
+  .login-canvas .login-art { max-width: 460px; }
+}
+.schema-halo { opacity: 0.16; animation: schema-halo 8s ease-in-out infinite; }
+.schema-flow { animation: schema-flow 8s linear infinite; }
+.schema-core { animation: schema-core 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.schema-live { animation: schema-live 3.4s cubic-bezier(0.2, 0.65, 0.3, 1) infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes schema-flow { from { stroke-dashoffset: 110; } to { stroke-dashoffset: 0; } }
+@keyframes schema-halo { 0%, 100% { opacity: 0.08; } 42% { opacity: 0.52; } 70% { opacity: 0.14; } }
+@keyframes schema-core { 0%, 100% { opacity: 0.42; } 50% { opacity: 0.72; } }
+@keyframes schema-live { 0% { opacity: 0.55; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(2.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .schema-halo { opacity: 0.18; }
+  .schema-core { opacity: 0.5; }
+}
