@@ -181,7 +181,7 @@ export function PageHeader({ title, description, actions, crumbs }: { title: str
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{title}</h1>
           {description && <p className="text-sm text-muted mt-1 max-w-2xl">{description}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">{actions}</div>}
+        {actions && <div className="no-print flex flex-wrap items-center gap-2 w-full sm:w-auto">{actions}</div>}
       </div>
     </div>
   );

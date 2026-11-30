@@ -27,7 +27,7 @@ function KpiCard({ label, value, icon, desc, tip, delta, goodWhen, to, hero, wid
         <span className="text-sm font-medium text-muted flex items-center gap-1">{label}<span title={tip} aria-label={tip} className="cursor-help hidden sm:inline"><Info className="h-3.5 w-3.5" aria-hidden /></span></span>
         <span className="text-muted" aria-hidden>{icon}</span>
       </div>
-      <p className={`mt-1.5 font-semibold tabular-nums tracking-tight ${hero ? 'text-2xl sm:text-3xl' : 'text-xl'}`}>{value}</p>
+      <p className={`mt-1.5 font-semibold tabular-nums tracking-tight ${hero ? 'text-xl sm:text-3xl' : 'text-xl'}`}>{value}</p>
       <p className="text-xs text-muted mt-0.5 line-clamp-2">{desc}</p>
       {delta !== undefined && delta !== null && <div className="mt-2"><Delta value={delta} goodWhen={goodWhen} /></div>}
     </>
@@ -54,6 +54,7 @@ function useTotalRecords() {
 
 function AttentionStrip({ from, to }: { from: number; to: number }) {
   const q = useQuery({ queryKey: ['rpc', 'bi_anomaly_summary', { p_from: from, p_to: to }], queryFn: () => rpc<{ category: string; n: number }[]>('bi_anomaly_summary', { p_from: from, p_to: to }) });
+  if (q.isLoading) return <div className="card px-4 py-3 mb-4" aria-hidden><Skeleton className="h-4 w-72 max-w-full" /></div>;
   if (!q.data) return null;
   const conf = q.data.filter((r) => r.category === 'confirmed_error').reduce((a, r) => a + r.n, 0);
   const rev = q.data.filter((r) => r.category === 'needs_review').reduce((a, r) => a + r.n, 0);
@@ -95,7 +96,7 @@ export default function Dashboard() {
               <KpiCard hero label="Flagged records" value={int(k.anomalies)} icon={<ShieldAlert className="h-4 w-4" />} desc={`${int(k.confirmed_errors)} confirmed data errors · the rest need review`} tip="Distinct transactions flagged by the anomaly rules. Flags mean 'check this', not 'wrong'." delta={d((x) => x.anomalies)} goodWhen="down" to="/anomalies" />
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-              <KpiCard label="Transactions" value={int(k.transactions)} icon={<Receipt className="h-4 w-4" />} desc="Sales lines in sales_fact" tip="Count of rows in sales_fact for the selected months. One row = one sales line." delta={d((x) => x.transactions)} />
+              <KpiCard label="Transactions" value={int(k.transactions)} icon={<Receipt className="h-4 w-4" />} desc="Sales lines in the selected months" tip="Count of rows in sales_fact for the selected months. One row = one sales line." delta={d((x) => x.transactions)} />
               <KpiCard label="Gross sales" value={money(k.gross_sales, true)} icon={<Banknote className="h-4 w-4" />} desc="Revenue before discounts" tip="Sum of gross_sales." delta={d((x) => x.gross_sales)} />
               <KpiCard label="Discounts" value={money(k.discount, true)} icon={<Percent className="h-4 w-4" />} desc={`${k.gross_sales ? ((k.discount / k.gross_sales) * 100).toFixed(1) : '0'}% of gross sales`} tip="Gross sales minus net sales." delta={d((x) => x.discount)} goodWhen="down" />
               <KpiCard label="Avg. net / transaction" value={money(k.avg_net)} icon={<TrendingUp className="h-4 w-4" />} desc="Mean net_sales per line" tip="Average net_sales across the selected transactions." delta={d((x) => x.avg_net)} />
@@ -103,7 +104,9 @@ export default function Dashboard() {
               <KpiCard label="Confirmed data errors" value={int(k.confirmed_errors)} icon={<ShieldX className="h-4 w-4" />} desc="Break a basic data rule" tip="Transactions that violate a hard rule (for example net sales above gross sales)." delta={d((x) => x.confirmed_errors)} goodWhen="down" to="/anomalies?category=confirmed_error" />
               {tot.data
                 ? <KpiCard wide label="Total records" value={int(tot.data.total)} icon={<Database className="h-4 w-4" />} desc={`${int(tot.data.fact)} sales lines + ${int(tot.data.dims)} dimension rows`} tip="All rows across the six star-schema tables. Not affected by the date filter." />
-                : <div className="card p-3 sm:p-4"><Skeleton className="h-4 w-20" /><Skeleton className="h-6 w-24 mt-2" /></div>}
+                : tot.error
+                  ? <KpiCard wide label="Total records" value="—" icon={<Database className="h-4 w-4" />} desc="Row counts unavailable" tip="The row-count query did not run. Reload the page to try again." />
+                  : <div className="card p-3 sm:p-4"><Skeleton className="h-4 w-20" /><Skeleton className="h-6 w-24 mt-2" /></div>}
             </div>
           </>}
         </section>
@@ -141,7 +144,7 @@ export default function Dashboard() {
         </ChartPanel>
         <div className="lg:col-span-2">
           <ChartPanel<Brk[]> title="Top 10 by net sales" fn="bi_breakdown" args={{ p_dim: dim, ...args }} height={340}
-            actions={<Select aria-label="Group top 10 by" className="!w-auto h-8" value={dim} onChange={(e) => setDim(e.target.value)}>
+            actions={<Select aria-label="Group top 10 by" className="no-print !w-auto h-8" value={dim} onChange={(e) => setDim(e.target.value)}>
               <option value="account">Accounts</option><option value="product">Products</option><option value="vendor">Vendors</option><option value="region">Regions</option>
             </Select>}>
             {(rows) => <Horizontal param={{ account: 'account_desc', product: 'prod_desc', vendor: 'vendor_desc', region: 'region_desc' }[dim] ?? 'account_desc'} rows={[...rows].sort((a, b) => b.net_sales - a.net_sales).slice(0, 10)} wide />}

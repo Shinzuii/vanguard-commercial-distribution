@@ -161,9 +161,9 @@ export default function Login() {
         <div className="flex items-center gap-3 font-semibold text-lg"><Boxes className="h-6 w-6" aria-hidden />Vanguard Commercial Distribution</div>
         <div className="max-w-md">
           <h2 className="text-3xl font-semibold leading-tight">Sales analytics and data validation in one place.</h2>
-          <p className="mt-4 opacity-80">Track performance across products, regions, accounts and vendors, and catch data problems before they reach a report.</p>
+          <p className="mt-4 opacity-90">Track performance across products, regions, accounts and vendors, and catch data problems before they reach a report.</p>
         </div>
-        <p className="text-sm opacity-70">&copy; {new Date().getFullYear()} Vanguard Commercial Distribution</p>
+        <p className="text-sm opacity-90">&copy; {new Date().getFullYear()} Vanguard Commercial Distribution</p>
       </aside>
       <main className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
@@ -174,7 +174,7 @@ export default function Login() {
             {!isConfigured && <p className="text-sm text-danger" role="alert">Supabase is not configured. Copy .env.example to .env.local and set the URL and publishable key.</p>}
             {effective !== 'reset' && (
               <Field label={effective === 'signin' ? 'Email or username' : 'Email'} htmlFor="email" error={fieldErr.email}>
-                <Input id="email" type={effective === 'signin' ? 'text' : 'email'} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@company.com" aria-invalid={!!fieldErr.email} />
+                <Input id="email" type={effective === 'signin' ? 'text' : 'email'} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete={effective === 'signin' ? 'username' : 'email'} placeholder="you@company.com" aria-invalid={!!fieldErr.email} />
               </Field>
             )}
             {effective !== 'forgot' && (
@@ -183,7 +183,7 @@ export default function Login() {
                   <Input id="pw" type={show ? 'text' : 'password'} className="pr-10" value={password} onChange={(e) => setPassword(e.target.value)}
                          autoComplete={effective === 'signin' ? 'current-password' : 'new-password'} aria-invalid={!!fieldErr.password} />
                   <button type="button" onClick={() => setShow((x) => !x)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}
-                          className="absolute right-2 top-2 text-muted hover:text-fg">{show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button>
+                          className="absolute right-0 top-0 h-full w-10 sm:w-9 grid place-items-center rounded-ctl text-muted hover:text-fg">{show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button>
                 </div>
               </Field>
             )}

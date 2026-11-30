@@ -61,7 +61,9 @@ export function GlobalSearch() {
   return (
     <div ref={box} className="relative w-full max-w-md">
       <Search className="h-4 w-4 absolute left-2.5 top-2.5 text-muted" aria-hidden />
-      <input ref={input} className="ctl pl-8" type="search" role="combobox" aria-expanded={show} aria-controls="gs-list" aria-label="Search accounts, products, vendors, regions or a sales ID"
+      <input ref={input} className="ctl pl-8" type="search" role="combobox" aria-autocomplete="list" aria-expanded={show} aria-controls="gs-list"
+             aria-activedescendant={show && data[idx] ? `gs-opt-${idx}` : undefined}
+             aria-label="Search accounts, products, vendors, regions or a sales ID"
              placeholder={phone ? 'Search…' : 'Search accounts, products, vendors, sales ID…  ( / )'} value={q}
              onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
              onKeyDown={(e) => {
@@ -76,7 +78,7 @@ export function GlobalSearch() {
           {error && <p className="p-3 text-sm text-danger">Search failed. Try again.</p>}
           {!isFetching && !error && data.length === 0 && <p className="p-3 text-sm text-muted">No matches for “{d}”.</p>}
           {data.map((h, i) => (
-            <button key={h.id} role="option" aria-selected={i === idx} onMouseEnter={() => setIdx(i)} onClick={() => go(h)}
+            <button key={h.id} id={`gs-opt-${i}`} role="option" aria-selected={i === idx} onMouseEnter={() => setIdx(i)} onClick={() => go(h)}
                     className={`w-full text-left px-3 py-2 flex items-center justify-between gap-3 text-sm ${i === idx ? 'bg-primary-soft' : ''}`}>
               <span className="min-w-0"><span className="font-medium block truncate">{h.label}</span>{h.sub && <span className="text-xs text-muted block truncate">{h.sub}</span>}</span>
               <span className="text-xs text-muted shrink-0">{h.kind}</span>

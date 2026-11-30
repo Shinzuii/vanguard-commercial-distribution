@@ -96,8 +96,23 @@
 .recharts-default-tooltip { background: rgb(var(--elevated)) !important; border: 1px solid rgb(var(--line)) !important; border-radius: 8px !important; color: rgb(var(--fg)) !important; box-shadow: var(--shadow-pop); }
 .recharts-tooltip-cursor { fill: rgb(var(--primary) / 0.06); }
 
-/* Print / Save as PDF: hide navigation and controls, force a white page */
+/* Print / Save as PDF: hide navigation and controls, force a white page.
+   Dark mode must be reset to light tokens too: charts draw their axis text with
+   --muted and --grid, which would otherwise print pale grey on white paper. */
 @media print {
+  :root, :root[data-theme='dark'] {
+    color-scheme: light;
+    --bg: 255 255 255; --alt: 248 248 253; --surface: 255 255 255; --elevated: 255 255 255;
+    --fg: 17 17 36; --muted: 90 96 122; --line: 214 217 230;
+    --primary: 91 44 217; --primary-hover: 91 44 217; --primary-soft: 240 236 255; --on-primary: 255 255 255;
+    --success: 21 128 61; --success-soft: 240 253 244;
+    --warning: 146 64 14; --warning-soft: 255 251 235;
+    --danger: 185 28 28; --danger-soft: 254 242 242;
+    --info: 3 105 161; --info-soft: 240 249 255;
+    --chart-1: 109 66 240; --chart-2: 13 148 136; --chart-3: 180 83 9;
+    --chart-4: 190 24 93; --chart-5: 225 29 72; --chart-6: 90 96 122;
+    --grid: 226 228 238;
+  }
   .no-print, [role='tablist'] { display: none !important; }
   body, main { background: #fff !important; }
   .card { box-shadow: none !important; break-inside: avoid; }

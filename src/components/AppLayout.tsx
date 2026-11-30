@@ -147,7 +147,7 @@ export function AppLayout() {
             </div>
           </div>
         </header>
-        <main id="main" className="flex-1 p-3 pb-24 sm:p-6 sm:pb-24 lg:pb-6 max-w-[1600px] w-full mx-auto">
+        <main id="main" tabIndex={-1} className="flex-1 p-3 pb-24 sm:p-6 sm:pb-24 lg:pb-6 max-w-[1600px] w-full mx-auto">
           <ErrorBoundary key={loc.pathname}><Outlet /></ErrorBoundary>
         </main>
       </div>
