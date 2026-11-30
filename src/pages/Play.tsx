@@ -94,7 +94,8 @@ export default function Play() {
   return (
     <>
       <PageHeader title="Sales Whack-a-Mole" description="You found the hidden game. Click only the products that belong to the target group." />
-      <Section>
+      <Section className="max-w-md">
+       <div className="max-w-md mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm mb-3 tabular-nums">
           <span>Score <strong>{score}</strong>{combo > 1 && <span className="text-primary ml-2">x{combo} combo</span>}</span>
           <span aria-label={`${lives} lives left`}>{'❤'.repeat(Math.max(lives, 0))}{'♡'.repeat(LIVES - Math.max(lives, 0))}</span>
@@ -102,7 +103,7 @@ export default function Play() {
           <span className="text-muted">Best {best}</span>
         </div>
 
-        <div className="rounded-ctl border border-line bg-surface p-3 sm:p-4 max-w-md">
+        <div className="rounded-ctl border border-line bg-bg p-3 sm:p-4">
           <p className="text-center text-sm mb-3 min-h-[1.5rem]">
             {phase === 'playing' ? <>Whack: <strong className="text-primary">{target}</strong></> : phase === 'over' ? <strong>Game over, final score {score}</strong> : 'Ready?'}
           </p>
@@ -124,7 +125,8 @@ export default function Play() {
             </button>
           </div>
         </div>
-        <p className="text-xs text-muted mt-3">Each correct hit scores 10 plus a combo bonus. A wrong hit costs a life. The target group changes every {TARGET_EVERY_S} seconds and the moles get faster.</p>
+        <p className="text-xs text-muted text-center mt-3">Each correct hit scores 10 plus a combo bonus. A wrong hit costs a life. The target group changes every {TARGET_EVERY_S} seconds and the moles get faster.</p>
+       </div>
       </Section>
     </>
   );
