@@ -1,193 +1,243 @@
 # Vanguard Commercial Distribution
 
-A business-intelligence dashboard for sales analytics and data validation, built on a star-schema data warehouse in Supabase (PostgreSQL).
+Sales analytics and data validation over a 16,000-line star-schema warehouse. A React single-page app reads Supabase (PostgreSQL), with analytics computed live by read-only SQL functions.
 
-Course project for **CS Elective 1: Data Warehousing**, Bicol University Polangui.
+**Live:** [vanguard-commercial-distribution.vercel.app](https://vanguard-commercial-distribution.vercel.app) (sign-in required)
 
----
+Final project for CS Elective 1: Data Warehousing, Bicol University Polangui.
 
 ## Contents
 
-- [Overview](#overview)
 - [Features](#features)
-- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
 - [Getting started](#getting-started)
-- [Data warehouse](#data-warehouse)
-- [Midterm scenarios](#midterm-scenarios)
-- [Final examination work](#final-examination-work)
-- [Anomaly detection](#anomaly-detection)
+- [Data model](#data-model)
+- [Analysis](#analysis)
 - [Security](#security)
-- [Project structure](#project-structure)
-- [SQL scripts](#sql-scripts)
-- [Limitations](#limitations)
-
----
-
-## Overview
-
-The warehouse holds **16,000 sales lines** across five dimensions. The web app reads it through read-only SQL functions and presents KPIs, trends, drill-downs and data-quality checks. It uses real data only: it adds no tables, columns, constraints, indexes or rows to the warehouse.
+- [Deployment](#deployment)
+- [Project layout](#project-layout)
+- [Known limitations](#known-limitations)
 
 ## Features
 
-| Page | Purpose |
+| Route | Page | What it answers |
+|---|---|---|
+| `/` | Dashboard | How did sales move against the previous period, and what needs attention? |
+| `/anomalies` | Anomaly Monitor | Which lines are errors, which need review, and why? |
+| `/transactions` | Transactions | Which lines make up a figure? Search, sort, filter, paginate, export to CSV. |
+| `/compare` | Compare Periods | What changed between two month ranges? |
+| `/discounts` | Discounts | Where is discounting concentrated? |
+| `/explore` | Explore | How do regions and product groups intersect? |
+| `/scenarios` | Midterm Scenarios | What do the four midterm queries return? |
+| `/final` | Midterm vs Final | How do those results change from 1,000 rows to 16,000? |
+| `/mining` | Data Mining | What do four outlier detectors find, and how far do they agree? |
+| `/dimensions` | Dimensions | What is in each dimension table? |
+
+Record and account pages provide drill-down. The app also has global search (`/`), light and dark themes, printable dashboard output, responsive layouts and a web app manifest.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["React SPA<br/>(Vercel)"] -->|sign in| B[Supabase Auth]
+    A -->|"RPC: bi_* functions"| C["PostgREST"]
+    A -->|table reads| C
+    C -->|"role: authenticated, RLS"| D[("PostgreSQL 17<br/>star schema")]
+```
+
+| Layer | Choice |
 |---|---|
-| **Dashboard** | KPI cards with previous-period comparison, monthly trend, flagged records by month, distribution by product group and region, top 10 by account, product, vendor or region |
-| **Anomaly Monitor** | Rule-based flags split into confirmed data errors and records needing review, with filters and an explanation for every flag |
-| **Transactions** | `sales_fact` joined to all dimensions, with server-side search, sorting, pagination, filters and CSV export |
-| **Compare Periods** | Any two month ranges side by side, with change per dimension |
-| **Discounts** | Discount rate by dimension and the largest single-line discounts |
-| **Explore** | Region × product-group heatmap and product drill-down |
-| **Midterm Scenarios** | The four midterm scenario queries, run live |
-| **Midterm vs Final** | The same four scenarios on the midterm-size sample and on the full warehouse, with charts and a root-cause explanation |
-| **Data Mining** | Anomaly detection with four statistical detectors, evaluation metrics and recommendations |
-| **Dimensions** | Browse the five dimension tables |
-| **Account page** | Per-account trend, top products and flagged records |
+| UI | React 18, TypeScript, Tailwind CSS, Recharts |
+| Routing and data | React Router 6, TanStack Query |
+| Build | Vite 5 |
+| Backend | Supabase: PostgreSQL 17, Auth, PostgREST |
 
-Also included: light and dark themes, a collapsible sidebar, global search (`/`), a date-range filter that applies to every figure, print or save-as-PDF on the dashboard, and a responsive layout from phone to desktop (tables become cards on small screens, and a web manifest allows installing it to a home screen).
+Design decisions:
 
-## Tech stack
-
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Recharts
-- **Backend:** Supabase (PostgreSQL 17, Auth, PostgREST RPC)
-- **Analytics layer:** read-only `bi_*` SQL functions (`security invoker`)
+- **Aggregate in the database.** Metrics, anomaly rules and mining detectors are SQL functions, so each figure can be traced to a query.
+- **No application server.** The browser talks to Supabase directly; row-level security (RLS) enforces access.
+- **Read-only by design.** The app never inserts, updates or deletes warehouse rows. All `bi_*` functions are `security invoker`.
+- **No derived tables.** Anomalies are computed on request, trading review workflow for an unmodified data set.
 
 ## Getting started
 
-**Prerequisites:** Node.js 18 or later and a Supabase project containing the star-schema tables.
+### Prerequisites
+
+- Node.js 22 or later
+- A Supabase project containing the star schema and its data. **The data set is not included in this repository.**
+
+### Run locally
 
 ```bash
-cp .env.example .env.local     # then set the two VITE_ values
+git clone https://github.com/Shinzuii/vanguard-commercial-distribution.git
+cd vanguard-commercial-distribution
 npm install
+cp .env.example .env.local   # fill in the two values below
 npm run dev
 ```
 
-| Variable | Value |
+| Variable | Description |
 |---|---|
-| `VITE_SUPABASE_URL` | Project URL from Supabase, Project Settings, API |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | The publishable key (`sb_publishable_...`) |
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_...`) |
 
-Only the publishable key belongs in the browser. Never put a service-role key or database password in any `VITE_` variable.
+> [!WARNING]
+> `VITE_` variables are shipped to the browser. Never put a service-role key or database password in one.
+
+### Set up a new database
+
+1. Run `sql/01_star_schema.sql` on an empty project, then load your data.
+2. Restrict the tables to signed-in, read-only access. The repository has no script for this step:
+
+   ```sql
+   do $$
+   declare t text;
+   begin
+     foreach t in array array['sales_fact','time_dimension','product_dimension',
+                              'account_dimension','vendor_dimension','region_dimension']
+     loop
+       execute format('alter table public.%I enable row level security', t);
+       execute format('create policy "authenticated read" on public.%I for select to authenticated using (true)', t);
+       execute format('revoke all on public.%I from anon, authenticated', t);
+       execute format('grant select on public.%I to authenticated', t);
+     end loop;
+   end $$;
+   ```
+
+3. Run `sql/04_bi_functions.sql`, `sql/06_bi_pivot.sql` and `sql/07_final_exam_functions.sql`, in that order.
+4. Run `sql/03_verify.sql` to check key integrity.
+5. Create users in Supabase Auth. A username without `@` signs in as `<username>@vanguard.app`.
+
+### Scripts
 
 | Command | Description |
 |---|---|
 | `npm run dev` | Start the development server |
 | `npm run build` | Type-check and build to `dist/` |
-| `npm run preview` | Serve the production build locally |
+| `npm run preview` | Serve the production build |
 | `npm run typecheck` | Type-check only |
 
-**Deployment:** host the `dist/` folder on any static host (Vercel, Netlify and similar) with the two `VITE_` variables set. Create user accounts in Supabase Auth.
+## Data model
 
-## Data warehouse
+**Grain:** one row in `sales_fact` is one sales transaction line. **Measures:** `net_sales`, `gross_sales`.
 
-**Grain:** one row in `sales_fact` is one sales transaction line.
+```mermaid
+erDiagram
+    time_dimension ||--o{ sales_fact : time_key
+    product_dimension ||--o{ sales_fact : prod_key
+    region_dimension ||--o{ sales_fact : region_key
+    account_dimension ||--o{ sales_fact : account_key
+    vendor_dimension ||--o{ sales_fact : vend_key
+```
 
-| Table | Role | Key | Rows |
-|---|---|---|---|
-| `sales_fact` | Fact | `sales_id` | 16,000 |
-| `time_dimension` | Dimension | `time_key` | 36 |
-| `product_dimension` | Dimension (group → product) | `prod_key` | 50 |
-| `account_dimension` | Dimension | `account_key` | 25 |
-| `vendor_dimension` | Dimension | `vend_key` | 15 |
-| `region_dimension` | Dimension | `region_key` | 10 |
-
-Fact measures: `net_sales` and `gross_sales`. Fact foreign keys: `time_key`, `prod_key`, `region_key`, `account_key`, `vend_key`.
-
-`sql/01_star_schema.sql` holds the DDL with the intended primary keys, foreign keys and indexes. The live tables were created without constraints, so key integrity is checked by `sql/03_verify.sql` instead of the database. Verification result: no duplicate `sales_id`, no null keys and no orphaned keys.
-
-**Known data issue:** 4 fact rows have `net_sales` greater than `gross_sales`, which implies a negative discount or a data-entry error. They are kept as loaded and flagged by the app.
-
-## Midterm scenarios
-
-Defined in `sql/02_scenarios.sql` and mirrored by `bi_scenario_detail`.
-
-| # | Scenario | Rows | Net sales | Gross sales |
-|---|---|---|---|---|
-| 1 | Gross sales above 3,000, by product group | 8,471 | $35,037,172.61 | $39,568,892.46 |
-| 2 | Crestview Capital, September 2024 | 10 | $19,435.63 | $22,105.21 |
-| 3 | North America – Central, September (all years), running total | 142 | $412,323.69 | $468,320.89 |
-| 4 | Pacific Rim Trade supplying Office Furniture, ranked | 217 | $591,775.83 | $664,752.78 |
-
-The midterm report's screenshots were taken on about 1,000 rows. The first 1,000 rows by `sales_id` reproduce them (scenario 2: 1 row, net $2,327.56, gross $2,678.13; scenario 3: the same six sales lines), while the full 16,000-row warehouse gives the larger results above.
-
-## Final examination work
-
-- **Midterm vs Final** (`/final`) runs the four scenarios on the 1,000 rows with `sales_id <= 1000` and on all 16,000 rows. It shows side-by-side charts, a figures table and a generated explanation of what changed.
-- **Data Mining** (`/mining`) applies anomaly detection to every sales line and reports evaluation metrics.
-
-Disclosures:
-- No rows were inserted for the final. The warehouse already holds 16,000 fact rows, above the 6,000-row target.
-- The original midterm snapshot is not stored. The midterm side of the comparison is the first 1,000 rows by `sales_id`, which reproduce the midterm results for scenarios 2 and 3 exactly and cover all 36 months and every account, product, region and vendor.
-- Results are computed live by the database functions listed below.
-
-## Anomaly detection
-
-**Dashboard rules** (`bi_anomalies`), all derived from existing columns:
-
-| Rule | Type | Priority |
+| Table | Primary key | Rows |
 |---|---|---|
-| `net_sales` > `gross_sales` | Confirmed error | High |
-| `gross_sales` <= 0 | Confirmed error | High |
-| Key with no matching dimension row | Confirmed error | High |
-| `net_sales` <= 0 with positive gross | Needs review | Medium |
-| Identical month, product, region, account, vendor and amounts | Needs review | Medium |
-| `net_sales` more than 3 standard deviations above its product-group mean (5+ is High) | Needs review | Medium / High |
+| `sales_fact` | `sales_id` | 16,000 |
+| `time_dimension` | `time_key` | 36 |
+| `product_dimension` (group, product) | `prod_key` | 50 |
+| `account_dimension` | `account_key` | 25 |
+| `vendor_dimension` | `vend_key` | 15 |
+| `region_dimension` | `region_key` | 10 |
 
-Live result: 69 flagged records (4 confirmed errors, 65 needing review). Nothing is labelled fraud.
-
-**Data-mining detectors** (`bi_mining_*`), computed per product group:
-
-| Detector | Rule |
-|---|---|
-| Z-score | `abs(z) > 3` on net sales |
-| IQR fence | outside 3 × IQR |
-| Modified z-score (MAD) | `abs(mz) > 3.5` |
-| Discount-rate z-score | `abs(z) > 3` on `(gross - net) / gross` |
-
-Evaluation, without labels: flag rate, agreement between detectors, threshold sensitivity, stability between baseline and remaining rows, and recall on the 4 known net-above-gross errors (4 of 4 caught).
-
-## Security
-
-- Row-level security is enabled on every star table with one `SELECT` policy for `authenticated`. Signed-out requests are denied.
-- All `bi_*` functions are `security invoker`, so the same policies apply. They are executable by `authenticated` only.
-- `authenticated` still holds write grants on the tables, but no write policies exist, so writes are denied.
-- A migration (`vanguard_09_revoke_anon_defaults`) removed `anon` grants on the star tables.
-- Any user in Supabase Auth can read all sales data. If only invited users should have access, turn off public sign-ups in Authentication settings.
-- Only the publishable key is used in the browser.
-
-**Database objects added** (approved by the project owner): read-only functions only, defined in `sql/04`, `sql/06` and `sql/07`. Remove them all with `sql/05_bi_functions_rollback.sql`.
-
-## Project structure
-
-```
-src/
-  pages/        One file per page (Dashboard, Anomalies, Mining, FinalCompare, ...)
-  components/   Layout, data table, charts panel, filters, UI primitives
-  contexts/     Auth, date range, theme, toasts
-  hooks/        Server-side table hook, debounce, viewport helpers
-  lib/          Supabase client, RPC helper, formatting, CSV, error messages
-sql/            Schema, scenarios, verification, analytics functions, rollback
-public/         Icons, web manifest and static assets
-```
-
-## SQL scripts
+### SQL scripts
 
 | File | Purpose |
 |---|---|
-| `01_star_schema.sql` | Reference DDL with intended keys and indexes. Do not run against the live database; it would add constraints. |
-| `02_scenarios.sql` | The four midterm scenario queries |
+| `01_star_schema.sql` | Table definitions, keys and indexes. For new databases. |
+| `02_scenarios.sql` | The four midterm queries |
 | `03_verify.sql` | Duplicate, null and orphan checks |
-| `04_bi_functions.sql` | Dashboard analytics functions |
-| `05_bi_functions_rollback.sql` | Drops every `bi_*` function |
-| `06_bi_pivot.sql` | Pivot function for the Explore page |
-| `07_final_exam_functions.sql` | Mining and Midterm-vs-Final functions |
+| `04_bi_functions.sql` | Dashboard, anomaly and scenario functions |
+| `05_bi_functions_rollback.sql` | Drops all `bi_*` functions |
+| `06_bi_pivot.sql` | Pivot function for drill-downs |
+| `07_final_exam_functions.sql` | Mining and comparison functions |
 
-## Limitations
+## Analysis
 
-- Anomalies are computed live. There is no review status, assignment or notes, because that would need a new table.
-- There are no order, customer, shipment or inventory tables, so those metrics are not shown.
-- Authentication is signed-in or not; there are no roles.
-- The app needs a network connection; there is no offline mode.
+Figures below are for the full data set, verified on 2026-12-01.
+
+### Midterm scenarios
+
+| # | Scenario | Lines | Net sales | Gross sales |
+|---|---|---:|---:|---:|
+| 1 | Gross sales above 3,000, by product group | 8,471 | $35,037,172.61 | $39,568,892.46 |
+| 2 | Crestview Capital, September 2024 | 10 | $19,435.63 | $22,105.21 |
+| 3 | North America – Central, every September | 142 | $412,323.69 | $468,320.89 |
+| 4 | Pacific Rim Trade, Office Furniture | 217 | $591,775.83 | $664,752.78 |
+
+**Baseline caveat:** the original midterm snapshot was not stored. The Midterm vs Final page uses rows with `sales_id <= 1000`, which reproduce the midterm results for scenarios 2 and 3. They have a higher average net sale and discount rate than the rest, so they are **not a random sample**. No rows were added for the final.
+
+### Anomaly rules
+
+| Rule | Classification | Priority |
+|---|---|---|
+| Net sales exceed gross sales | Confirmed error | High |
+| Gross sales zero or negative | Confirmed error | High |
+| Key with no matching dimension row | Confirmed error | High |
+| Net sales zero or negative with positive gross | Needs review | Medium |
+| Identical month, keys and amounts | Needs review | Medium |
+| Net sales over 3 standard deviations above the product-group mean | Needs review | Medium (High above 5) |
+
+Result: **69 flagged lines**, of which 4 are confirmed errors (net above gross) and 65 need review. The errors are kept as loaded. A flag is a lead to check, not a finding of fraud.
+
+### Data mining: unsupervised anomaly detection
+
+| Detector | Threshold | Scope | Lines flagged |
+|---|---|---|---:|
+| Z-score on net sales | \|z\| > 3 | Product group | 62 |
+| IQR fence | 3 × IQR | Product group | 6 |
+| Modified z-score (MAD) | \|z\| > 3.5 | Product group | 6 |
+| Discount-rate z-score | \|z\| > 3 | All lines | 7 |
+
+- 69 lines are flagged by at least one detector and 6 by two or more.
+- All 4 known net-above-gross errors are caught.
+- The data has no fraud or error labels, so precision and overall recall cannot be measured. Evaluation relies on flag rate, detector agreement, threshold sensitivity and stability.
+
+## Security
+
+| Control | Implementation |
+|---|---|
+| Authentication | Supabase Auth |
+| Table access | RLS with `SELECT`-only policies for `authenticated`; that role holds no write grants, and `anon` holds no table grants |
+| Functions | `security invoker`, so RLS still applies |
+| Client secrets | Publishable key only |
+| HTTP headers | Content Security Policy, frame denial, `nosniff`, referrer and permissions policies (`vercel.json`) |
+
+Things to know before reusing this project:
+
+- There are no roles. **Every authenticated user can read all sales data**, so disable public sign-ups.
+- The sign-in page loads a third-party Ko-fi script. After it has run, signing in triggers a full page reload so the script does not stay in the authenticated app.
+
+## Deployment
+
+The production site deploys to Vercel from `main`.
+
+1. Import the repository into Vercel.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. **If you use your own Supabase project**, replace the project URL in the `connect-src` directive in `vercel.json`. Otherwise the CSP blocks every request.
+
+`vercel.json` also rewrites all paths to `index.html` for client-side routing. Other static hosts need an equivalent rewrite and headers.
+
+## Project layout
+
+```
+src/
+  pages/        Route components
+  components/   Layout, data table, filters, UI primitives
+  contexts/     Auth, date range, theme, toasts
+  hooks/        Table state, debounce, viewport
+  lib/          Supabase client, RPC, formatting, CSV, errors
+sql/            Schema, queries, functions, rollback
+public/         Icons, manifest, media
+PRODUCT.md      Product context and constraints
+```
+
+## Known limitations
+
+- No automated tests or CI; `npm run build` type-checks the code.
+- No roles, anomaly review status, assignment or notes.
+- No order, customer, shipment or inventory data.
+- No offline mode.
 
 ## Author
 
-Emmanuel Olmedillo (Shinzuii), BSCS 3B, Bicol University Polangui.
+**Emmanuel Olmedillo** ([@Shinzuii](https://github.com/Shinzuii)), BSCS 3B, Bicol University Polangui
