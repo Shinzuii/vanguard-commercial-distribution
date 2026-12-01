@@ -10,11 +10,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
       ref={ref}
       disabled={disabled || loading}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-ctl font-medium text-sm transition duration-150 disabled:opacity-60 disabled:cursor-not-allowed select-none',
+        'inline-flex items-center justify-center gap-2 rounded-ctl font-medium text-sm transition duration-150 disabled:opacity-60 disabled:cursor-not-allowed select-none active:translate-y-px',
         size === 'sm' ? 'h-9 sm:h-8 px-2.5' : 'h-10 sm:h-9 px-3.5',
-        variant === 'primary' && 'bg-primary text-on-primary hover:bg-primary-hover',
-        variant === 'secondary' && 'bg-surface border border-line text-fg hover:border-primary/50 hover:bg-primary-soft',
-        variant === 'ghost' && 'text-muted hover:text-fg hover:bg-primary-soft',
+        variant === 'primary' && 'bg-primary text-on-primary shadow-[0_1px_2px_rgb(0_0_0/0.14)] hover:bg-primary-hover',
+        variant === 'secondary' && 'bg-surface border border-line text-fg hover:border-primary/40 hover:bg-alt',
+        variant === 'ghost' && 'text-muted hover:text-fg hover:bg-alt',
         variant === 'danger' && 'bg-danger text-on-primary hover:opacity-90',
         className,
       )}
@@ -54,7 +54,9 @@ export function Skeleton({ className }: { className?: string }) {
 export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center text-center py-12 px-4 text-muted">
-      <Inbox className="h-8 w-8 mb-3" aria-hidden />
+      <span className="grid h-10 w-10 place-items-center rounded-full border border-line bg-alt mb-3">
+        <Inbox className="h-4 w-4" aria-hidden />
+      </span>
       <p className="font-medium text-fg">{title}</p>
       {hint && <p className="text-sm mt-1 max-w-sm">{hint}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -65,7 +67,9 @@ export function EmptyState({ title, hint, action }: { title: string; hint?: stri
 export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center text-center py-10 px-4" role="alert">
-      <AlertTriangle className="h-8 w-8 mb-3 text-danger" aria-hidden />
+      <span className="grid h-10 w-10 place-items-center rounded-full border border-danger/25 bg-danger-soft mb-3 text-danger">
+        <AlertTriangle className="h-4 w-4" aria-hidden />
+      </span>
       <p className="font-medium">We couldn't load this</p>
       <p className="text-sm text-muted mt-1 max-w-sm">{message ?? 'Please try again.'}</p>
       {onRetry && <Button className="mt-4" onClick={onRetry}><RefreshCw className="h-4 w-4" aria-hidden />Retry</Button>}
@@ -74,7 +78,7 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry?: (
 }
 
 const TONES: Record<string, string> = {
-  neutral: 'bg-primary-soft text-muted border-line',
+  neutral: 'bg-alt text-muted border-line',
   info: 'bg-info-soft text-info border-info/30',
   success: 'bg-success-soft text-success border-success/30',
   warning: 'bg-warning-soft text-warning border-warning/30',
@@ -82,7 +86,7 @@ const TONES: Record<string, string> = {
 };
 export function Badge({ tone = 'neutral', children, icon }: { tone?: keyof typeof TONES; children: ReactNode; icon?: ReactNode }) {
   return (
-    <span className={clsx('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap', TONES[tone])}>
+    <span className={clsx('inline-flex items-center gap-1 rounded-[5px] border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] whitespace-nowrap', TONES[tone])}>
       {icon}{children}
     </span>
   );
@@ -111,13 +115,14 @@ export function StatusBadge({ status }: { status: string | null | undefined }) {
   return <Badge tone={STATUS_TONE[status] ?? 'neutral'}>{status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</Badge>;
 }
 
-export function Delta({ value, goodWhen = 'up', suffix = '% vs prev. period' }: { value: number | null; goodWhen?: 'up' | 'down'; suffix?: string }) {
-  if (value == null) return <span className="text-xs text-muted">No prior data</span>;
-  if (Math.abs(value) < 0.05) return <span className="inline-flex items-center gap-1 text-xs text-muted"><Minus className="h-3 w-3" aria-hidden />0{suffix}</span>;
+export function Delta({ value, goodWhen = 'up', suffix = '% vs prev. period', size = 'sm', className }: { value: number | null; goodWhen?: 'up' | 'down'; suffix?: string; size?: 'sm' | 'md'; className?: string }) {
+  const type = size === 'md' ? 'text-[13px]' : 'text-xs';
+  if (value == null) return <span className={clsx(type, 'text-muted', className)}>No prior data</span>;
+  if (Math.abs(value) < 0.05) return <span className={clsx('inline-flex items-center gap-1 text-muted', type, className)}><Minus className="h-3 w-3" aria-hidden />0{suffix}</span>;
   const up = value > 0;
   const good = (goodWhen === 'up') === up;
   return (
-    <span className={clsx('inline-flex items-center gap-1 text-xs font-medium', good ? 'text-success' : 'text-danger')}>
+    <span className={clsx('inline-flex items-center gap-1 font-medium', type, good ? 'text-success' : 'text-danger', className)}>
       {up ? <ArrowUp className="h-3 w-3" aria-hidden /> : <ArrowDown className="h-3 w-3" aria-hidden />}
       <span className="sr-only">{good ? 'Favourable' : 'Unfavourable'}: </span>
       {Math.abs(value).toFixed(1)}{suffix}
@@ -150,12 +155,12 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="presentation">
-      <div className="modal-backdrop absolute inset-0 bg-black/50" onClick={onClose} aria-hidden />
+      <div className="modal-backdrop absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title}
            className={clsx('modal-panel relative card bg-elevated shadow-pop w-full max-h-[92vh] overflow-y-auto rounded-b-none sm:rounded-b-card', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-line sticky top-0 bg-elevated z-10">
-          <h2 className="text-base font-semibold">{title}</h2>
-          <button aria-label="Close dialog" onClick={onClose} className="text-muted hover:text-fg"><X className="h-5 w-5" /></button>
+          <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+          <button aria-label="Close dialog" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-md text-muted hover:bg-alt hover:text-fg"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-5 modal-body">{children}</div>
       </div>
@@ -163,23 +168,24 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   );
 }
 
-export function PageHeader({ title, description, actions, crumbs }: { title: string; description?: string; actions?: ReactNode; crumbs?: { label: string; to?: string }[] }) {
+export function PageHeader({ title, description, actions, crumbs, meta }: { title: string; description?: string; actions?: ReactNode; crumbs?: { label: string; to?: string }[]; meta?: ReactNode }) {
   return (
-    <div className="mb-5">
+    <div className="mb-6">
       {crumbs && (
-        <nav aria-label="Breadcrumb" className="text-xs text-muted mb-1.5 flex flex-wrap items-center gap-1">
+        <nav aria-label="Breadcrumb" className="text-muted mb-2 flex flex-wrap items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em]">
           {crumbs.map((c, i) => (
             <span key={i} className="flex items-center gap-1">
-              {i > 0 && <span aria-hidden>/</span>}
+              {i > 0 && <span aria-hidden className="text-line-strong">/</span>}
               {c.to ? <Link className="hover:text-primary hover:underline" to={c.to}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}
             </span>
           ))}
         </nav>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-5">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{title}</h1>
-          {description && <p className="text-sm text-muted mt-1 max-w-2xl">{description}</p>}
+          <h1 className="font-display text-[27px] sm:text-[32px] font-semibold leading-[1.06] tracking-[-0.025em] text-balance">{title}</h1>
+          {description && <p className="text-sm leading-6 text-muted mt-2 max-w-3xl">{description}</p>}
+          {meta && <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">{meta}</div>}
         </div>
         {actions && <div className="no-print flex flex-wrap items-center gap-2 w-full sm:w-auto">{actions}</div>}
       </div>
@@ -189,17 +195,17 @@ export function PageHeader({ title, description, actions, crumbs }: { title: str
 
 export function Section({ title, description, actions, children, className }: { title?: string; description?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={clsx('card', className)}>
+    <section className={clsx('card overflow-hidden', className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
-          <div>
-            {title && <h2 className="text-sm font-semibold">{title}</h2>}
+        <header className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-line">
+          <div className="min-w-0">
+            {title && <h2 className="text-[14px] font-semibold tracking-tight">{title}</h2>}
             {description && <p className="text-xs text-muted mt-0.5">{description}</p>}
           </div>
           {actions}
         </header>
       )}
-      <div className="p-4">{children}</div>
+      <div className="p-4 sm:p-5">{children}</div>
     </section>
   );
 }

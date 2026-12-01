@@ -61,10 +61,10 @@ export function GlobalSearch() {
   return (
     <div ref={box} className="relative w-full max-w-md">
       <Search className="h-4 w-4 absolute left-2.5 top-2.5 text-muted" aria-hidden />
-      <input ref={input} className="ctl pl-8" type="search" role="combobox" aria-autocomplete="list" aria-expanded={show} aria-controls="gs-list"
+      <input ref={input} className="ctl pl-8 pr-9" type="search" role="combobox" aria-autocomplete="list" aria-expanded={show} aria-controls="gs-list"
              aria-activedescendant={show && data[idx] ? `gs-opt-${idx}` : undefined}
              aria-label="Search accounts, products, vendors, regions or a sales ID"
-             placeholder={phone ? 'Search…' : 'Search accounts, products, vendors, sales ID…  ( / )'} value={q}
+             placeholder={phone ? 'Search…' : 'Search accounts, products, vendors, sales ID…'} value={q}
              onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
              onKeyDown={(e) => {
                if (e.key === 'ArrowDown') { e.preventDefault(); setIdx((i) => Math.min(i + 1, data.length - 1)); }
@@ -72,6 +72,7 @@ export function GlobalSearch() {
                else if (e.key === 'Enter' && data[idx]) go(data[idx]);
                else if (e.key === 'Escape') setOpen(false);
              }} />
+      {!phone && <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-line bg-alt px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted sm:block" aria-hidden>/</kbd>}
       {show && (
         <div id="gs-list" role="listbox" className="absolute z-40 mt-1 w-full card bg-elevated shadow-pop max-h-96 overflow-y-auto">
           {isFetching && data.length === 0 && <p className="p-3 text-sm text-muted">Searching…</p>}

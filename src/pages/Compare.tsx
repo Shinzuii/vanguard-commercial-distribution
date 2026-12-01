@@ -68,7 +68,7 @@ export default function Compare() {
             <p className="text-xs text-muted mt-1">Chart shows the ten largest changes.</p>
             <div className="overflow-x-auto mt-3 max-h-[28rem]"><table className="w-full"><thead className="bg-alt sticky top-0"><tr><th className="th">Name</th><th className="th text-right">Period A</th><th className="th text-right">Period B</th><th className="th text-right">Change</th><th className="th text-right">Change %</th></tr></thead>
               <tbody className="divide-y divide-line">{rows.map((r) => (
-                <tr key={r.label} className="hover:bg-primary-soft/60"><td className="td">{r.label}</td><td className="td text-right tabular-nums">{money(r.a, true)}</td><td className="td text-right tabular-nums">{money(r.b, true)}</td>
+                <tr key={r.label} className="hover:bg-alt/70"><td className="td">{r.label}</td><td className="td text-right tabular-nums">{money(r.a, true)}</td><td className="td text-right tabular-nums">{money(r.b, true)}</td>
                   <td className="td text-right tabular-nums">{r.diff > 0 ? '+' : ''}{money(r.diff, true)}</td><td className="td text-right"><Delta value={r.pct} suffix="%" /></td></tr>))}</tbody></table></div>
           </>}
         </Section>

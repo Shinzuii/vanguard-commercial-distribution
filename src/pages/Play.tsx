@@ -113,7 +113,7 @@ export default function Play() {
                 aria-label={m ? `${m.p.name}, ${m.p.group}` : 'Empty hole'}
                 className={`h-20 sm:h-24 rounded-ctl border text-xs font-medium px-1 leading-tight transition-transform duration-100 select-none touch-manipulation
                   ${m ? 'bg-primary text-on-primary border-primary scale-100' : 'bg-bg border-line text-muted scale-95'}
-                  ${flash?.i === i ? (flash.ok ? 'ring-2 ring-green-500' : 'ring-2 ring-red-500') : ''}`}>
+                  ${flash?.i === i ? (flash.ok ? 'ring-2 ring-success' : 'ring-2 ring-danger') : ''}`}>
                 {m ? m.p.name : ''}
               </button>
             ))}

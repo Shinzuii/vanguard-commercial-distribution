@@ -118,7 +118,7 @@ export default function Anomalies() {
           {sum.isLoading ? <Skeleton className="h-40 w-full" /> : (sum.data ?? []).length === 0 ? <p className="text-sm text-muted py-6 text-center">No rule hits in this period.</p> : (
             <ul className="divide-y divide-line">{[...(sum.data ?? [])].sort((a, b) => b.n - a.n).map((r) => (
               <li key={r.rule_code + r.severity}>
-                <button className="w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2.5 text-sm hover:bg-primary-soft/60 px-1 rounded text-left" onClick={() => setSp(new URLSearchParams({ rule: r.rule_code, severity: r.severity }), { replace: true })}>
+                <button className="w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2.5 text-sm hover:bg-alt/70 px-1 rounded text-left" onClick={() => setSp(new URLSearchParams({ rule: r.rule_code, severity: r.severity }), { replace: true })}>
                   <span className="flex items-center gap-2 min-w-0 basis-full sm:basis-auto"><Priority severity={r.severity} /><span className="sm:truncate">{r.rule_label}</span></span>
                   <span className="flex items-center gap-2 shrink-0"><CategoryBadge category={r.category} /><span className="tabular-nums font-medium w-10 text-right">{int(r.n)}</span></span>
                 </button>

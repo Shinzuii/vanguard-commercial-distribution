@@ -4,97 +4,131 @@
 
 /* ───────── Design tokens ─────────
    Every component reads these semantic tokens, never raw hex values.
-   Channels are space-separated RGB so Tailwind opacity modifiers work (bg-primary/10). */
-/* Palette: violet accent, soft lavender-white page (light) and near-black (dark). */
+   Channels are space-separated RGB so Tailwind opacity modifiers work (bg-primary/10).
+   Light is a warm ledger paper; dark is a warm ink control room. */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: 244 245 251;          /* #F4F5FB  page background */
-  --alt: 248 248 253;         /* table heads, hovers */
-  --surface: 255 255 255;     /* #FFFFFF  cards */
-  --elevated: 255 255 255;    /* menus, dialogs, tooltips */
-  --fg: 17 17 36;             /* #111124  primary text */
-  --muted: 104 110 138;       /* secondary text */
-  --line: 230 232 243;        /* borders */
-  --primary: 109 66 240;      /* #6D42F0 */
-  --primary-hover: 91 44 217; /* #5B2CD9 */
-  --primary-soft: 240 236 255;/* #F0ECFF */
+  --bg: 240 238 232;           /* #F0EEE8  page background */
+  --alt: 233 230 222;          /* table heads, hovers, quiet wells */
+  --surface: 250 249 245;      /* #FAF9F5  cards */
+  --elevated: 255 255 252;     /* menus, dialogs, tooltips */
+  --fg: 24 23 20;              /* #181714  primary text */
+  --muted: 96 92 84;           /* secondary text */
+  --line: 214 209 198;         /* borders */
+  --line-strong: 188 182 169;  /* scrollbars, emphasised rules */
+  --primary: 74 45 185;        /* #4A2DB9  Vanguard violet */
+  --primary-hover: 58 34 150;  /* #3A2296 */
+  --primary-soft: 236 231 250; /* #ECE7FA */
   --on-primary: 255 255 255;
-  --success: 21 128 61;  --success-soft: 240 253 244;
-  --warning: 180 83 9;   --warning-soft: 255 251 235;
-  --danger: 185 28 28;   --danger-soft: 254 242 242;
-  --info: 3 105 161;     --info-soft: 240 249 255;
+  --signal: 13 116 107;        /* live / read-only teal */
+  --signal-soft: 226 244 241;
+  --success: 21 111 58;  --success-soft: 231 246 235;
+  --warning: 146 64 14;  --warning-soft: 253 243 225;
+  --danger: 166 42 34;   --danger-soft: 253 236 234;
+  --info: 28 78 120;     --info-soft: 233 242 250;
+  --rail: 22 21 18;            /* navigation rail */
+  --rail-fg: 240 237 228;
+  --rail-muted: 157 151 138;
+  --rail-line: 49 46 40;
+  --rail-accent: 196 181 255;
   --radius-card: 16px;
   --radius-ctl: 10px;
-  --shadow-card: 0 1px 2px rgb(40 30 110 / 0.04), 0 6px 20px -8px rgb(40 30 110 / 0.08);
-  --shadow-pop: 0 14px 36px -8px rgb(40 30 110 / 0.22), 0 2px 6px rgb(40 30 110 / 0.06);
-  --shadow-glow: 0 0 0 1px rgb(var(--primary) / 0.14), 0 10px 28px -10px rgb(var(--primary) / 0.35);
-  --focus: 109 66 240;
-  --chart-1: 109 66 240; --chart-2: 20 164 160; --chart-3: 217 119 6; --chart-4: 219 39 119; --chart-5: 225 29 72; --chart-6: 120 124 156;
-  --grid: 230 232 243;
+  --shadow-card: 0 1px 1px rgb(35 29 18 / 0.03), 0 12px 28px -24px rgb(35 29 18 / 0.35);
+  --shadow-pop: 0 22px 48px -20px rgb(35 29 18 / 0.3), 0 4px 12px -6px rgb(35 29 18 / 0.12);
+  --shadow-glow: 0 10px 24px -18px rgb(var(--primary) / 0.55);
+  --focus: 74 45 185;
+  --chart-1: 74 45 185; --chart-2: 13 116 107; --chart-3: 180 83 9; --chart-4: 162 28 106; --chart-5: 178 58 42; --chart-6: 96 92 84;
+  --grid: 218 213 202;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: 8 8 16;              /* #080810 */
-  --alt: 20 20 36;
-  --surface: 14 14 26;       /* #0E0E1A */
-  --elevated: 24 24 42;
-  --fg: 245 245 252;
-  --muted: 150 153 182;
-  --line: 40 40 64;
-  --primary: 129 97 252;     /* #8161FC */
-  --primary-hover: 160 134 255;
-  --primary-soft: 34 26 70;
-  --on-primary: 255 255 255;
-  --success: 74 222 128; --success-soft: 20 83 45;
-  --warning: 251 191 36; --warning-soft: 69 26 3;
-  --danger: 248 113 113; --danger-soft: 69 10 10;
-  --info: 56 189 248;    --info-soft: 8 47 73;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.015);
-  --shadow-pop: 0 14px 34px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
-  --shadow-glow: 0 0 0 1px rgb(var(--primary) / 0.35), 0 0 24px -4px rgb(var(--primary) / 0.45);
-  --focus: 160 134 255;
-  --chart-1: 139 108 255; --chart-2: 45 212 191; --chart-3: 251 191 36; --chart-4: 244 114 182; --chart-5: 251 113 133; --chart-6: 150 153 182;
-  --grid: 40 40 64;
-
-  --radius-card: 16px;
-  --radius-ctl: 10px;
+  --bg: 12 11 9;               /* #0C0B09 */
+  --alt: 20 19 16;
+  --surface: 17 16 14;         /* #11100E */
+  --elevated: 25 23 20;
+  --fg: 244 241 233;
+  --muted: 163 157 145;
+  --line: 43 40 35;
+  --line-strong: 64 60 52;
+  --primary: 190 172 255;      /* light lavender reads as the accent on ink */
+  --primary-hover: 208 194 255;
+  --primary-soft: 44 34 78;
+  --on-primary: 21 17 38;
+  --signal: 94 234 212;
+  --signal-soft: 12 55 50;
+  --success: 110 231 155; --success-soft: 19 55 35;
+  --warning: 250 190 88; --warning-soft: 56 39 12;
+  --danger: 255 138 128; --danger-soft: 59 22 20;
+  --info: 125 196 245;    --info-soft: 17 43 62;
+  --rail: 8 7 6;
+  --rail-fg: 240 237 228;
+  --rail-muted: 146 140 128;
+  --rail-line: 36 33 29;
+  --rail-accent: 196 181 255;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.02) inset, 0 18px 40px -32px rgb(0 0 0 / 0.9);
+  --shadow-pop: 0 24px 60px -20px rgb(0 0 0 / 0.8), 0 4px 14px -6px rgb(0 0 0 / 0.6);
+  --shadow-glow: 0 12px 30px -22px rgb(var(--primary) / 0.7);
+  --focus: 208 194 255;
+  --chart-1: 190 172 255; --chart-2: 94 234 212; --chart-3: 250 190 88; --chart-4: 244 114 182; --chart-5: 255 138 128; --chart-6: 163 157 145;
+  --grid: 38 36 32;
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
-  body { @apply bg-bg text-fg font-sans antialiased; margin: 0; }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    margin: 0;
+    background-image: radial-gradient(rgb(var(--line) / 0.5) 0.65px, transparent 0.65px);
+    background-size: 22px 22px;
+    background-attachment: fixed;
+  }
   * { @apply border-line; }
+  table { font-variant-numeric: tabular-nums; }
   :focus-visible { outline: 2px solid rgb(var(--focus)); outline-offset: 2px; border-radius: 4px; }
-  ::selection { background: rgb(var(--primary) / 0.25); }
+  ::selection { background: rgb(var(--primary) / 0.22); color: rgb(var(--fg)); }
   input, select, textarea, button { font: inherit; }
+  input, textarea { caret-color: rgb(var(--primary)); }
+  a { text-underline-offset: 3px; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--line-strong)) transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--line-strong) / 0.85); border: 3px solid rgb(var(--bg)); border-radius: 999px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 }
 
 @layer components {
-  .card { @apply bg-surface border border-line rounded-card shadow-card; }
-  /* Subtle blue border + low-opacity glow on hover; only for cards that are clickable. */
+  .card { @apply bg-surface border border-line rounded-card; box-shadow: var(--shadow-card); }
   .card-interactive { @apply transition duration-200 ease-out; }
-  .card-interactive:hover { border-color: rgb(var(--primary) / 0.45); box-shadow: var(--shadow-glow); transform: translateY(-1px); }
+  .card-interactive:hover { border-color: rgb(var(--primary) / 0.4); box-shadow: var(--shadow-glow); transform: translateY(-1px); }
   .ctl { @apply w-full h-10 sm:h-9 px-3 rounded-ctl border border-line bg-surface text-fg text-sm placeholder:text-muted transition duration-150; }
-  .ctl:hover { border-color: rgb(var(--primary) / 0.45); }
+  .ctl:hover { border-color: rgb(var(--primary) / 0.4); }
+  .ctl:focus { border-color: rgb(var(--primary) / 0.55); }
   .ctl:disabled { @apply opacity-60 cursor-not-allowed; }
   textarea.ctl { @apply h-auto py-2; }
   .label { @apply block text-xs font-medium text-muted mb-1; }
-  .th { @apply px-3 py-2.5 text-left text-xs font-semibold text-muted uppercase tracking-wide whitespace-nowrap; }
-  .td { @apply px-3 py-2.5 text-sm whitespace-nowrap; }
+  .th { @apply px-3 py-2.5 text-left text-[10px] font-mono font-medium text-muted uppercase tracking-[0.08em] whitespace-nowrap; }
+  .td { @apply px-3 py-2.5 text-[13px] whitespace-nowrap; }
+  .data-label { @apply font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-muted; }
+  .live-dot { @apply relative inline-block h-1.5 w-1.5 rounded-full bg-signal; box-shadow: 0 0 0 3px rgb(var(--signal) / 0.14); }
+  .live-dot::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; border: 1px solid rgb(var(--signal) / 0.45); animation: live-ring 2.8s ease-out infinite; }
+  /* The rail is ink in both themes; the light-theme focus violet is too dark against it. */
+  .rail-link:focus-visible { outline-color: rgb(var(--rail-accent)); }
 }
 
-.skeleton { background: linear-gradient(90deg, rgb(var(--line) / 0.6), rgb(var(--line) / 1), rgb(var(--line) / 0.6)); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; border-radius: 6px; }
+.skeleton { background: linear-gradient(90deg, rgb(var(--line) / 0.55), rgb(var(--line) / 1), rgb(var(--line) / 0.55)); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; border-radius: 6px; }
 @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes live-ring { 0% { opacity: 0.7; transform: scale(0.8); } 70%, 100% { opacity: 0; transform: scale(1.9); } }
 
 /* Recharts text/grid follow the theme */
-.recharts-text, .recharts-cartesian-axis-tick-value { fill: rgb(var(--muted)); font-size: 12px; }
-.recharts-cartesian-grid line { stroke: rgb(var(--grid)); }
-.recharts-default-tooltip { background: rgb(var(--elevated)) !important; border: 1px solid rgb(var(--line)) !important; border-radius: 8px !important; color: rgb(var(--fg)) !important; box-shadow: var(--shadow-pop); }
+.recharts-text, .recharts-cartesian-axis-tick-value { fill: rgb(var(--muted)); font-size: 10px; font-family: var(--font-mono); letter-spacing: 0.01em; }
+.recharts-cartesian-grid line { stroke: rgb(var(--grid) / 0.9); }
+.recharts-default-tooltip { background: rgb(var(--elevated)) !important; border: 1px solid rgb(var(--line)) !important; border-radius: 10px !important; color: rgb(var(--fg)) !important; box-shadow: var(--shadow-pop); font-family: var(--font-mono); font-size: 11px; }
 .recharts-tooltip-cursor { fill: rgb(var(--primary) / 0.06); }
+.recharts-legend-item-text { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
 
 /* Print / Save as PDF: hide navigation and controls, force a white page.
    Dark mode must be reset to light tokens too: charts draw their axis text with
@@ -102,19 +136,20 @@
 @media print {
   :root, :root[data-theme='dark'] {
     color-scheme: light;
-    --bg: 255 255 255; --alt: 248 248 253; --surface: 255 255 255; --elevated: 255 255 255;
-    --fg: 17 17 36; --muted: 90 96 122; --line: 214 217 230;
-    --primary: 91 44 217; --primary-hover: 91 44 217; --primary-soft: 240 236 255; --on-primary: 255 255 255;
-    --success: 21 128 61; --success-soft: 240 253 244;
+    --bg: 255 255 255; --alt: 248 247 243; --surface: 255 255 255; --elevated: 255 255 255;
+    --fg: 24 23 20; --muted: 90 86 78; --line: 210 205 194; --line-strong: 180 174 162;
+    --primary: 58 34 150; --primary-hover: 58 34 150; --primary-soft: 240 236 255; --on-primary: 255 255 255;
+    --signal: 13 116 107; --signal-soft: 226 244 241;
+    --success: 21 111 58; --success-soft: 240 253 244;
     --warning: 146 64 14; --warning-soft: 255 251 235;
-    --danger: 185 28 28; --danger-soft: 254 242 242;
-    --info: 3 105 161; --info-soft: 240 249 255;
-    --chart-1: 109 66 240; --chart-2: 13 148 136; --chart-3: 180 83 9;
-    --chart-4: 190 24 93; --chart-5: 225 29 72; --chart-6: 90 96 122;
-    --grid: 226 228 238;
+    --danger: 166 42 34; --danger-soft: 254 242 242;
+    --info: 28 78 120; --info-soft: 240 249 255;
+    --chart-1: 74 45 185; --chart-2: 13 116 107; --chart-3: 180 83 9;
+    --chart-4: 162 28 106; --chart-5: 178 58 42; --chart-6: 90 86 78;
+    --grid: 220 216 207;
   }
   .no-print, [role='tablist'] { display: none !important; }
-  body, main { background: #fff !important; }
+  body, main { background: #fff !important; background-image: none !important; }
   .card { box-shadow: none !important; break-inside: avoid; }
   .print-only { display: block !important; }
   main { padding: 0 !important; max-width: none !important; }
@@ -147,9 +182,9 @@
 .login-canvas {
   background-color: #0b0619;
   background-image:
-    radial-gradient(78% 58% at 12% 6%, rgb(109 66 240 / 0.38), transparent 64%),
-    radial-gradient(62% 54% at 96% 98%, rgb(59 29 134 / 0.22), transparent 62%),
-    linear-gradient(158deg, #160c38 0%, #0c071e 54%, #080510 100%);
+    radial-gradient(78% 58% at 12% 6%, rgb(74 45 185 / 0.42), transparent 64%),
+    radial-gradient(62% 54% at 96% 98%, rgb(44 26 104 / 0.26), transparent 62%),
+    linear-gradient(158deg, #140b30 0%, #0b061c 54%, #07040e 100%);
 }
 .login-grid {
   background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px);
@@ -158,7 +193,7 @@
   mask-image: radial-gradient(120% 100% at 28% 18%, #000 18%, transparent 76%);
 }
 .login-form-panel {
-  background-image: radial-gradient(58% 42% at 100% 0%, rgb(var(--primary) / 0.06), transparent 72%);
+  background-image: radial-gradient(58% 42% at 100% 0%, rgb(var(--primary) / 0.07), transparent 72%);
 }
 /* Shorter laptops: keep the whole lockup, footer included, inside the viewport. */
 @media (min-width: 1024px) and (max-height: 880px) {

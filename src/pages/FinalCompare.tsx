@@ -36,7 +36,7 @@ export default function FinalCompare() {
     <>
       <PageHeader title="Midterm vs Final" description={`Same four scenario queries, run on the midterm-size sample (first ${int(CUTOFF)} rows by sales_id) and on the full warehouse.`} />
       <div role="tablist" aria-label="Scenario" className="flex gap-2 overflow-x-auto pb-2">
-        {SCEN.map((x) => <button key={x.id} role="tab" aria-selected={x.id === id} onClick={() => setId(x.id)} className={`shrink-0 rounded-full border px-3 h-8 text-sm ${x.id === id ? 'bg-primary text-white border-primary' : 'border-line bg-surface'}`}>Scenario {x.id}</button>)}
+        {SCEN.map((x) => <button key={x.id} role="tab" aria-selected={x.id === id} onClick={() => setId(x.id)} className={`shrink-0 rounded-full border px-3 h-8 text-sm ${x.id === id ? 'bg-primary text-on-primary border-primary' : 'border-line bg-surface'}`}>Scenario {x.id}</button>)}
       </div>
       <p className="text-sm text-muted mb-3"><b className="text-fg">{s.name}.</b> {s.rule}</p>
       {q.error ? <ErrorState message={friendlyError(q.error)} onRetry={() => q.refetch()} /> : q.isLoading ? <Skeleton className="h-64 w-full" /> : (

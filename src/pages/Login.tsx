@@ -335,11 +335,11 @@ export default function Login() {
             <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5"><Boxes className="h-5 w-5" aria-hidden /></span>
             <span className="leading-tight">
               <span className="block text-[15px] font-semibold tracking-tight">Vanguard</span>
-              <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.16em] text-white/50">Commercial Distribution</span>
+              <span className="mt-0.5 block font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-white/50">Commercial Distribution</span>
             </span>
           </div>
-          <span className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/50 xl:inline-flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" aria-hidden />
+          <span className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-white/50 xl:inline-flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />
             Read-only warehouse
           </span>
         </header>
@@ -351,7 +351,7 @@ export default function Login() {
           </div>
           <div className="login-art mt-7 w-full max-w-[540px] xl:mt-9">
             <WarehouseDiagram />
-            <p className="mt-2.5 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-white/50">
+            <p className="mt-2.5 flex items-center gap-2 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-white/50">
               <Database className="h-3 w-3" aria-hidden />
               Star schema · 6 tables · read-only
             </p>
@@ -370,7 +370,7 @@ export default function Login() {
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-on-primary"><Boxes className="h-[18px] w-[18px]" aria-hidden /></span>
             <span className="leading-tight">
               <span className="block text-[13px] font-semibold tracking-tight">Vanguard</span>
-              <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-muted">Commercial Distribution</span>
+              <span className="mt-0.5 block font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted">Commercial Distribution</span>
             </span>
           </div>
           <button type="button" onClick={toggle}
@@ -473,7 +473,7 @@ export default function Login() {
               </div>
             )}
 
-            <Button type="submit" id="login-submit" variant="primary" className="group !h-11 w-full gap-2 text-[14px] dark:bg-[#6D42F0] dark:hover:bg-[#5B2CD9]" loading={busy} disabled={!isConfigured}>
+            <Button type="submit" id="login-submit" variant="primary" className="group !h-11 w-full gap-2 text-[14px]" loading={busy} disabled={!isConfigured}>
               <span>{action}</span>
               {!busy && <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />}
             </Button>

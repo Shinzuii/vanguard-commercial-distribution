@@ -91,7 +91,7 @@ export function DataTable<T>({ table, columns, rowKey, onRowClick, searchPlaceho
       <ul className={clsx('sm:hidden divide-y divide-line transition-opacity', table.isFetching && !table.isLoading && 'opacity-70')}>
         {table.isLoading && Array.from({ length: 4 }).map((_, i) => <li key={i} className="p-3"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-full mt-2" /></li>)}
         {!table.isLoading && rows.map((r) => (
-          <li key={rowKey(r)} className={clsx('p-3 text-sm', onRowClick && 'cursor-pointer active:bg-primary-soft')} onClick={() => onRowClick?.(r)}
+          <li key={rowKey(r)} className={clsx('p-3 text-sm', onRowClick && 'cursor-pointer active:bg-alt')} onClick={() => onRowClick?.(r)}
               tabIndex={onRowClick ? 0 : undefined} onKeyDown={(e) => { if (onRowClick && e.key === 'Enter') onRowClick(r); }}>
             <div className="font-medium"><span className="text-[11px] uppercase tracking-wide text-muted font-normal mr-1.5">{columns[0].header}</span>{columns[0].cell(r)}</div>
             <dl className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1">
@@ -103,12 +103,12 @@ export function DataTable<T>({ table, columns, rowKey, onRowClick, searchPlaceho
 
       <div className={clsx('hidden sm:block overflow-auto max-h-[70vh] transition-opacity', table.isFetching && !table.isLoading && 'opacity-70')}>
         <table className="w-full min-w-[640px]">
-          <thead className="bg-alt border-b border-line sticky top-0 z-10">
+          <thead className="bg-alt/95 backdrop-blur border-b border-line sticky top-0 z-10">
             <tr>
               {columns.map((c, ci) => {
                 const sorted = c.sort && sort.col === c.sort;
                 return (
-                  <th key={c.key} scope="col" className={clsx('th', c.align === 'right' && 'text-right', ci === 0 && 'sticky left-0 z-10 bg-alt')}
+                  <th key={c.key} scope="col" className={clsx('th', c.align === 'right' && 'text-right', ci === 0 && 'sticky left-0 z-10 bg-alt/95')}
                       aria-sort={sorted ? (sort.asc ? 'ascending' : 'descending') : undefined}>
                     {c.sort ? (
                       <button className={clsx('inline-flex items-center gap-1 uppercase tracking-wide hover:text-fg', c.align === 'right' && 'flex-row-reverse')} onClick={() => table.toggleSort(c.sort!)}>
@@ -127,7 +127,7 @@ export function DataTable<T>({ table, columns, rowKey, onRowClick, searchPlaceho
             ))}
             {!table.isLoading && rows.map((r) => (
               <tr key={rowKey(r)}
-                  className={clsx('hover:bg-primary-soft/60 focus-visible:bg-primary-soft transition-colors', onRowClick && 'cursor-pointer')}
+                  className={clsx('hover:bg-alt/70 focus-visible:bg-alt transition-colors', onRowClick && 'cursor-pointer')}
                   onClick={() => onRowClick?.(r)}
                   onKeyDown={(e) => { if (onRowClick && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onRowClick(r); } }}
                   tabIndex={onRowClick ? 0 : undefined}>
