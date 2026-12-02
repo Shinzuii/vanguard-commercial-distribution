@@ -204,10 +204,10 @@ function IntegrityPanel({ from, to, flagged, confirmed, failed }: { from: number
               : rows.length === 0 ? <p className="flex h-full items-center justify-center text-xs text-muted">No months in this period.</p>
               : (
                 <ResponsiveContainer>
-                  <BarChart data={rows} margin={{ left: -18, right: 2, top: 6, bottom: 0 }}>
+                  <BarChart data={rows} margin={{ left: 2, right: 30, top: 6, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="2 4" vertical={false} />
                     <XAxis dataKey="m" {...AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={26} />
-                    <YAxis {...AXIS} tickLine={false} axisLine={false} allowDecimals={false} width={28} />
+                    <YAxis {...AXIS} tickLine={false} axisLine={false} allowDecimals={false} width={26} />
                     <Tooltip {...tooltipStyle} formatter={(v: number) => [int(v), 'Flagged']} />
                     <Bar dataKey="anomalies" name="Flagged" fill={C(3)} radius={[2, 2, 0, 0]} maxBarSize={10} isAnimationActive={false} />
                   </BarChart>

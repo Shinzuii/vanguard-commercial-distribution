@@ -126,8 +126,8 @@ export default function Anomalies() {
         </Section>
         <ChartPanel<{ time_key: number; month_year: string; month_name: string; anomalies: number }[]> title="Flags over time" description="Rule hits per month" fn="bi_monthly" args={args} height={220}>
           {(rows) => (
-            <ResponsiveContainer><BarChart data={[...rows].sort((a, b) => a.time_key - b.time_key).map((r) => ({ ...r, m: monthLabel(r) }))} margin={{ left: -12, right: 8, top: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="m" {...AXIS} interval="preserveStartEnd" minTickGap={24} /><YAxis {...AXIS} allowDecimals={false} />
+            <ResponsiveContainer><BarChart data={[...rows].sort((a, b) => a.time_key - b.time_key).map((r) => ({ ...r, m: monthLabel(r) }))} margin={{ left: 2, right: 30, top: 8 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="m" {...AXIS} interval="preserveStartEnd" minTickGap={24} /><YAxis {...AXIS} allowDecimals={false} width={30} />
               <Tooltip {...tooltipStyle} /><Bar dataKey="anomalies" name="Flags" fill={C(5)} radius={[3, 3, 0, 0]} /></BarChart></ResponsiveContainer>)}
         </ChartPanel>
       </div>
